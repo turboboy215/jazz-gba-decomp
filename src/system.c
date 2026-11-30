@@ -153,7 +153,9 @@ void sub_08001FEC(void) { }
 
 void sub_08001FF0(void) { INTR_CHECK = 1; }
 
-void sub_08001FFC(u16 key, u16 mask)
+void sub_08001FFC(key, mask)
+    u16 key;
+    u16 mask;
 {
     u16 k = key;
     u16 *p;

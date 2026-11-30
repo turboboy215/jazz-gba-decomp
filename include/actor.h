@@ -13,7 +13,19 @@ struct Actor {
     u8 unk3;                /* +0x03 */
     u8 unk4;                /* +0x04 */
     u8 unk5;                /* +0x05 */
-    u8 unk6[0x2E - 6];
+    u8 unk6;                /* +0x06 */
+    u8 unk7;                /* +0x07 state (set by the per-type SetState, e.g. sub_082F0880) */
+    u8 unk8;                /* +0x08 previous state */
+    u8 unk9;
+    u16 unkA;               /* +0x0A sub-state */
+    u16 unkC;               /* +0x0C */
+    u8 unkE[0x1A - 0xE];
+    s16 unk1A;              /* +0x1A timer */
+    s16 unk1C;              /* +0x1C */
+    s16 unk1E;              /* +0x1E counter */
+    u8 unk20[0x24 - 0x20];
+    s16 unk24;              /* +0x24 */
+    u8 unk26[0x2E - 0x26];
     u8 unk2E;               /* +0x2E */
     u8 unk2F;               /* +0x2F */
     u8 unk30;               /* +0x30 */
@@ -25,7 +37,13 @@ struct Actor {
     s32 unk40;              /* +0x40 (added to x by sub_08307EE0: x velocity?) */
     s32 unk44;              /* +0x44 (added to y: y velocity?) */
     s32 unk48;              /* +0x48 */
-    u8 unk4C[0x5A - 0x4C];
+    u8 unk4C[0x50 - 0x4C];
+    s16 unk50;              /* +0x50 x offset (pixels) for attached shots */
+    s16 unk52;              /* +0x52 y offset */
+    u8 unk54[2];
+    s8 unk56;               /* +0x56 */
+    u8 unk57;               /* +0x57 count of attached shots? */
+    u8 unk58[2];
     u16 unk5A;              /* +0x5A */
     u8 unk5C;               /* +0x5C (saved in SaveSlot.unkF for the player) */
     u8 unk5D[3];
@@ -35,10 +53,12 @@ struct Actor {
     u8 unkCC[0xD4 - 0xCC];
     void (*unkD4)(struct Actor *a);   /* +0xD4 */
     s32 unkD8;              /* +0xD8 */
-    u8 unkDC[0xE0 - 0xDC];
+    void (*unkDC)(struct Actor *a);   /* +0xDC */
     u16 flagId;             /* +0xE0 index into gUnk_0300571C (set when the actor goes away) */
     u8 unkE2;               /* +0xE2 */
-    u8 unkE3[3];
+    s8 unkE3;               /* +0xE3 */
+    u8 unkE4;               /* +0xE4 */
+    u8 unkE5;               /* +0xE5 */
     u8 unkE6;               /* +0xE6 */
     u8 unkE7;
     s32 unkE8;              /* +0xE8 */
@@ -54,20 +74,29 @@ struct Actor {
 /* Smaller object with a single-layer sprite (Actor_HitShot 08000ECC / Actor_HitShot2 0800104C;
  * probably projectiles). */
 struct Shot {
-    u8 unk0[2];
+    u8 unk0;
+    u8 unk1;                /* +0x01 (some spawners: the spawner's unk2) */
     u8 active;              /* +0x02 slot in use (Shot_Alloc / Shot_Free) */
     u8 hasSprite;           /* +0x03 Shot_Free releases the sprite's OBJs */
     u8 unk4;                /* +0x04 */
     u8 unk5;
-    u16 timer;              /* +0x06 */
-    u8 unk8[0x14 - 0x08];
+    s16 timer;              /* +0x06 (attached shots: owner x in pixels) */
+    s16 unk8;               /* +0x08 (attached shots: owner y in pixels) */
+    u16 unkA;               /* +0x0A */
+    u16 unkC;               /* +0x0C */
+    u8 unkE;                /* +0x0E direction (0/1: picks the anim) */
+    u8 unkF;
+    u8 unk10;               /* +0x10 (spawners: owner's unk3C + 1) */
+    u8 unk11[3];
     s32 x;                  /* +0x14 24.8 fixed point */
     s32 y;                  /* +0x18 */
-    u8 unk1C[0x28 - 0x1C];
+    s32 unk1C;              /* +0x1C x velocity */
+    s32 unk20;              /* +0x20 y velocity */
+    u8 unk24[0x28 - 0x24];
     struct Sprite sprite;   /* +0x28 */
     void (*callback)(struct Shot *s);  /* +0x8C */
     void *owner;            /* +0x90 */
-    u8 unk94[4];
+    struct Actor *unk94;    /* +0x94 actor the shot follows */
 };  /* 0x98 bytes; pool of 20 at 030028FC */
 #define MAX_SHOTS 20
 extern struct Shot gShots_030028FC[MAX_SHOTS];

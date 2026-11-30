@@ -26,7 +26,7 @@ extern struct Trigger gTriggers_03003F14[MAX_TRIGGERS];
 struct AnimFrame { u16 w, h, delay; };   /* sub_08001B50 entry: size in tiles, frame delay */
 
 u8 sub_08302058(s32 x, s32 y);   /* on screen? (pixel coordinates) */
-void sub_0831AE38(struct ResBank *b, u8 layer, u16 anim, u16 frame, u16 tx, u16 ty);   /* veneer: draw anim frame into the BG map */
+void sub_0831AE38(struct ResBank *b, int layer, int anim, int frame, int tx, int ty);   /* veneer: draw anim frame into the BG map */
 
 void sub_08312CA4(struct Trigger *t);
 void sub_08312D88(struct Trigger *t);

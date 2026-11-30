@@ -222,8 +222,8 @@ extern u8 gSaveExtra_030046CC[16];
 u16 sub_082FB834(int a, int b);
 void sub_0831715C(int type);           /* EEPROM: select the type (4 = 4 Kbit?) */
 void sub_083171C4(int a, void *b);     /* EEPROM: timer/DMA setup? */
-u16 sub_083173DC(u16 block, u8 *src);  /* EEPROM: write one 8-byte block */
-u16 sub_08317324(u16 block, u8 *dst);  /* EEPROM: read one 8-byte block */
+u16 sub_083173DC(int block, u8 *src);  /* EEPROM: write one 8-byte block */
+u16 sub_08317324(int block, u8 *dst);  /* EEPROM: read one 8-byte block */
 void sub_08315010(u32 n);              /* busy-wait n iterations */
 
 #endif

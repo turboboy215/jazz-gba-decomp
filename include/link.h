@@ -57,7 +57,7 @@ void sub_080023B0(struct MultiBootParam *mp);   /* MultiBootInit */
 int sub_080023EC(struct MultiBootParam *mp);    /* MultiBootMain */
 int sub_080027D4(struct MultiBootParam *mp, u16 data); /* MultiBootSend */
 void sub_08002820(struct MultiBootParam *mp);   /* MultiBootStartProbe */
-void sub_08002844(struct MultiBootParam *mp, const u8 *srcp, int length, u8 palette_color, s8 palette_speed); /* MultiBootStartMaster */
+void sub_08002844(struct MultiBootParam *mp, const u8 *srcp, int length, int palette_color, int palette_speed); /* MultiBootStartMaster */
 int sub_080028E4(struct MultiBootParam *mp);    /* MultiBootCheckComplete */
 int sub_080028F4(struct MultiBootParam *mp);    /* MultiBootHandShake */
 void sub_080029DC(u32 cycles);  /* MultiBootWaitCycles (hand-written asm) */

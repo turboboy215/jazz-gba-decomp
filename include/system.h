@@ -33,7 +33,7 @@ void sub_08001FC8(int idx, IntrFunc fn);
 void sub_08001FD8(int idx);
 void sub_08001FEC(void);
 void sub_08001FF0(void);
-void sub_08001FFC(u16 key, u16 mask);
+void sub_08001FFC(int key, int mask);
 void sub_08002058(void);
 void sub_08002094(u16 *held, u16 *pressed);
 void sub_0831A554(int flags); /* SoftResetRom */

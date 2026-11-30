@@ -71,10 +71,11 @@ u8 sub_08000900(int x, int y, int dy, int ofsX, int ofsY, int width)
     return 0;
 }
 
-int sub_08000978(u16 coll)
+int sub_08000978(int coll)
 {
+    u16 c = coll;
     u8 r = 0;
-    if ((u16)(coll - 1) <= 8)
+    if ((u16)(c - 1) <= 8)
         r = 1;
     return r;
 }

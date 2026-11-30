@@ -30,7 +30,7 @@ if VERSION and VERSION != "metabee":
         if _m:
             ALIASES[_m.group(1)] = int(_m.group(2), 16)  # library code moved with the version
 
-CFLAGS = ["-mthumb-interwork", "-Wimplicit", "-Wparentheses", "-O2", "-fhex-asm", "-fno-merge-blocks", "-fdelete-dead-after-reload"] + ([] if "-fprologue-bugfix" in os.environ.get("OPT", "") else ["-fgcse-no-const", "-fno-strict-aliasing", "-fcombine-givs-fix", "-fgcse-insert-before-copy", "-fgiv-keep-after-exit", "-fgcse-const-in-loops", "-fold-base-reg-class", "-fcprop-const-fix", "-fcprop-single-set"])  # keep in sync with Makefile
+CFLAGS = ["-mthumb-interwork", "-Wimplicit", "-Wparentheses", "-O2", "-fhex-asm", "-fno-merge-blocks", "-fdelete-dead-after-reload"] + ([] if "-fprologue-bugfix" in os.environ.get("OPT", "") else ["-fgcse-no-const", "-fno-strict-aliasing", "-fcombine-givs-fix", "-fgcse-insert-before-copy", "-fgiv-keep-after-exit", "-fgcse-const-in-loops", "-fold-base-reg-class", "-fcprop-const-fix", "-fcprop-single-set"] + ([] if os.environ.get("SDK") else ["-fnarrow-call-args", "-fnarrow-parms"]))  # keep in sync with Makefile; SDK=1: Nintendo library code (prototype promotion)
 
 
 def run(cmd, **kw):

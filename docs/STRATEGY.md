@@ -165,6 +165,26 @@ RTTI, no vtable-shaped tables found yet, and `__main` / `__do_global_ctors` run 
 the code as C until proven otherwise. old_agbcc has no C++ front end. If C++ shows up, the plan is
 to write equivalent C (method → function taking `this`); that usually produces identical code.
 
+**No PROMOTE_PROTOTYPES in game code (2026-11-30, session 12): `-fnarrow-call-args -fnarrow-parms`.**
+pret's thumb.h defines `PROMOTE_PROTOTYPES`, so a `u8`/`u16` prototype argument is converted to `int` at
+the call (c-typeck.c) and received as `int` (c-decl.c). The ROM's game code does not do that: the wall-hit
+shot 082F5AE4 passes `u8` stack arguments to 08306DD4 with `add r1, sp, #4; strb`, and 08306DD4 reads them
+with `add r0, sp, #20; ldrb` (promoted code would be `str` / `ldr` + lsl/lsr). The two flags (each one
+`if` around the `#ifdef PROMOTE_PROTOTYPES` code) are in `GAMEFLAGS` (Makefile `PROTOFLAGS`). Nintendo's SDK
+libraries promote: the EEPROM lib (flavour `o1`) and libmultiboot (new splits.txt flavour `sdk`) get
+`GAMEFLAGS` without them (objects.mk `filter-out`). With the flags, 8 matched files needed their callees'
+prototypes fixed, all to `int` where the ROM passes ints: Oam_SetPosSorted (Obj_Update reloads x/y with
+ldrsh), SetKeyMapping, Map_IsSolidColl 08000978, MultiBootStartMaster, the IWRAM veneer 0831AE38, and the
+EEPROM read/write calls (`(u16)i` at the call). Where the callee body narrows, its definition is
+**old-style** (`void f(key, mask) u16 key; u16 mask; {`), which receives promoted ints like the original:
+that keeps SetKeyMapping and multiboot_2's MultiBootStartMaster byte-identical. Register arguments behave as
+before on the callee side (a `u8` parameter is still zero-extended at entry), so `-fnarrow-parms` only shows
+on stack parameters. 28 asm files in region B use the strb/strh stack-argument pattern (most shot callbacks).
+
+Ruled out on 2026-11-30: letting PRE delete a constant-pool load when it is fully available on entry to its
+block (env test `JZ_AVIN` in gcse.c `pre_delete`; the line-of-sight functions 082E9384 want such a copy of
+`&gPlayer` in r6): 11 matched files change. The source-level fix worked instead (tip T437).
+
 **Ruled out (2026-11-11): local-alloc's 3-qty sort.** `block_alloc` sorts exactly 3 quantities by comparing
 qty numbers instead of `qty_order[]` slots, so the order is not by priority. It looks like a bug worth
 fixing, but the ROM's compiler had it too: qsort for the priority sort changes 12 matched files (qsort for

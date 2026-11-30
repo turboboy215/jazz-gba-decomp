@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build pret/agbcc with tools/agbcc-jazz.patch and install it into tools/agbcc.
 # Usage: sh tools/build_agbcc.sh [agbcc source dir, default /tmp/agbcc]
-# The patch only adds ten flags, used for Jazz C (see docs/STRATEGY.md):
+# The patch only adds twelve flags, used for Jazz C (see docs/STRATEGY.md):
 #   -fno-merge-blocks           skip the Cygnus merge_blocks pass (flow.c)
 #   -fdelete-dead-after-reload  let jump.c's delete_computation delete dead feeder insns after
 #                               reload, i.e. undo the Cygnus gcc/13233 change (vsprintf)
@@ -23,6 +23,10 @@
 #                               game code only, Menu_ChangeCharacter
 #   -fcprop-single-set          with -fcprop-const-fix, only for registers set once in the function
 #                               (Text_ParsePaletteTag needs this)
+#   -fnarrow-call-args          ignore PROMOTE_PROTOTYPES at calls (c-typeck.c): char/short prototype
+#                               args keep their mode, so stack args are stored with strb/strh
+#   -fnarrow-parms              the same for parameters (c-decl.c): stack params read with ldrb/ldrh
+#                               (game code only; the Nintendo SDK libs promote: splits.txt o1/sdk)
 # Without the flags the compilers behave exactly as pret's.
 set -e
 J=$(cd "$(dirname "$0")/.." && pwd)

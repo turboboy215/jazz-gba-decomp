@@ -48,6 +48,6 @@ u32 sub_08004654(u32 w, int h);
 void sub_080046DC(struct Obj *o);
 void sub_0800481C(struct Obj *o);
 void sub_08003D54(void);
-void sub_08003DEC(u8 oam, s16 x, s16 y, u8 z);
+void sub_08003DEC(int oam, int x, int y, int z);
 
 #endif

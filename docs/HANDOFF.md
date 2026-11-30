@@ -40,9 +40,11 @@ with `git bundle create jazz-decomp.bundle --all`.
 * ROM `AJJE`, SHA1 `9fb012b46350615cfa4dd0fc7d11fc21903d39e0`, 4 MiB.
 * **Compiler: `old_agbcc -O2 -mthumb-interwork -fno-merge-blocks -fdelete-dead-after-reload -fgcse-no-const
   -fno-strict-aliasing -fcombine-givs-fix -fgcse-insert-before-copy -fgiv-keep-after-exit -fgcse-const-in-loops
-  -fold-base-reg-class -fcprop-const-fix -fcprop-single-set`** for game code (the
-  default in Makefile and all tools). All but `-fno-strict-aliasing` come from our patch
-  (`tools/agbcc-jazz.patch`); stock pret agbcc rejects them. The ROM's
+  -fold-base-reg-class -fcprop-const-fix -fcprop-single-set -fnarrow-call-args -fnarrow-parms`** for game
+  code (the default in Makefile and all tools). All but `-fno-strict-aliasing` come from our patch
+  (`tools/agbcc-jazz.patch`); stock pret agbcc rejects them. The last two (session 12) turn off
+  PROMOTE_PROTOTYPES: u8/u16 stack args are `strb`/`strh`; the Nintendo SDK libs (splits.txt flavours
+  `o1`, `sdk`) promote and build without them (`SDK=1` for check_func). Tip T438 for prototypes. The ROM's
   compiler was a GCC snapshot from before several Cygnus changes. Details in `docs/STRATEGY.md`, including how
   to test a new compiler idea in minutes. **When a near miss resists, suspect the compiler:** that found
   all nine flags. **GAX needs `agbcc -fprologue-bugfix`** with only the first two (splits.txt flavour `bugfix`,
@@ -84,6 +86,7 @@ with `git bundle create jazz-decomp.bundle --all`.
 | `python3 tools/progress.py` | % of live code in C |
 | `python3 tools/cluster.py [MAX] [--exact]` | groups of unmatched region-B functions with the same code shape (masked literals/calls/immediates): solve one, generate the rest |
 | `python3 tools/lvlgen.py ADDR...` | work-file C for the level screen setup family (register-tracking generator; a model for other families) |
+| `python3 tools/spawngen.py ADDR... > work/spawn.c` | work-file C for shot spawners (Shot_Alloc + owner/facing/offsets/velocity/sprite/sound), from the disassembly |
 | `python3 tools/gax_songs.py` | song + level table dump → `docs/songs_generated.md` |
 | `CC1=tools/agbcc/bin/agbcc OPT=-fprologue-bugfix python3 tools/check_func.py f.c ADDR` | check a GAX function |
 | `make nonmatching` | compile the near misses: `src/gax/nonmatching/*.c`, `src/nonmatching/region_*.c` (not linked) |
@@ -104,6 +107,19 @@ with `git bundle create jazz-decomp.bundle --all`.
 To name a function, add `ADDR Name # [sure|likely] evidence` to `names.txt`, then run `split.py`.
 
 ## 4. State and next tasks (update this section every session)
+
+**State (2026-11-30, session 12):** **43.6% of live code in C (was 36.6%)**, ByteMatch report 842/1283 functions;
+`make compare` passes. **Compiler changed: new flags `-fnarrow-call-args -fnarrow-parms`** (patch SHA1
+8f60d45f, new prebuilt archive copied to the user's folder; STRATEGY.md 2026-11-30). 81 region-B functions,
+all object code: every family `tools/cluster.py` listed is done (line-of-sight 082E9384/082EA50C and
+Actor_SeesPlayer x3, shots attached to an actor x3, wall-hit shots x3, BG layer-3 inits x3, ~20 actor state
+pairs), plus 21 of the 29 **shot spawners** (`tools/spawngen.py`), 3 melee-hitbox shot callbacks
+(082F4FC8, 082F56F8, 082F650C) and 12 per-TU **damage handlers** (hit flash, `hp -= damage`, tip T440).
+New: `struct Spawner` (regionb.h), Actor fields unk7 state / unk8 previous state / unkA sub-state / unk1A
+timer / unk1E counter / unk24 / unk50-57 / unkDC / unkE3-E5, Shot fields unk1 / unkE facing / unk10 /
+unk1C vx / unk20 vy / unkA / unkC / unk94 followed actor. Per-TU helpers return `int` or `u8` depending on
+the TU (tip T439): check the caller's `cmp` before declaring one. Near miss seen, not saved: damage handler
+082E952C (16 ops: hp pointer register r0->r1 copy).
 
 **State (2026-11-26, session 11):** **36.6% of live code in C (was 31.0%)**, ByteMatch report 761/1283 functions;
 `make compare` passes; compiler and prebuilt archive unchanged. ~140 region-B functions, mostly by **families**:
@@ -206,12 +222,17 @@ section by hand.
 Next (session 10/11 note: the user wants matched code; bulk work on region B pays off far more than the
 Link_Results compiler hunt, so keep going there first):
 
-0. **Families first:** `make report && python3 tools/cluster.py` (add `--exact` for strict groups). Left
-   (2026-11-26): 3x416 `082EC000` (Actor_SeesPlayer, 44 ops, see above), 3x340 `082F6EC0`, 3x308 `082F5AE4`,
-   2x424 `082E9384`, 3x192 `08308558`, 3x160 `082F0F48`, then ~25 pairs of 100-230 bytes. Solve one copy by
-   hand, then write a small generator from the copies' literals (see `tools/lvlgen.py` for a register-tracking
-   one). All 18 level-screen setups are matched.
-   **Region B with the Ghidra drafts** (regenerate them first, see the tools table; `decomp/drafts` is
+0. **Region-B object code, by shape.** `tools/cluster.py` has no families left (2026-11-30). The object code
+   is per-enemy TUs built from the same few shapes, so match by template instead: (a) the 8 shot spawners
+   left (`082F57A4`, `082F6D20`, `082F7A2C`, and the big `082F9214 082F9698 082F9AE0 082FA0A4 082FA8EC
+   082FAE68`: look for their loops); (b) shot update callbacks (each spawner's `callback` literal, e.g.
+   082F4FC8 was one; 28 asm files use u8 stack args now handled by the compiler); (c) actor state handlers
+   (`if (a->unk8 != N) { a->unk8 = a->unk7; ... }`, then the TU's damage handler + unk5A helper + SetState);
+   (d) the per-TU SetState jump-table functions (082EC254, 082ED38C, 082E9620, 082F0880, 082EDE68,
+   082EF840, 082E8B98, 082EFE08: `strb r1, [r0, #7]` + jump table) and update/move functions (082F066C).
+   Copy a matched sibling from `src/` and edit. Template list: `docs/region_b.md` is due for an "object code"
+   section (actor layout, state machine shape, which TU owns which helpers).
+   **Then region B with the Ghidra drafts** (regenerate them first, see the tools table; `decomp/drafts` is
    gitignored). Work in clusters that share a struct: `0830F464`/`0830F5C8` (menu pages), `08314464`/`0831488C`
    (pickup update/collect, `pickup.h`), the scene loop `083152C4-08316734` (`scene.h`), the object code in
    `082E8470-08309F28` (many 38/36-byte pairs per object type: start with one type and reuse its struct).

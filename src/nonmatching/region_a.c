@@ -615,7 +615,11 @@ void sub_08001720(struct ResBank *b, int layer, int x, int y)
  * 2026-11-02 with a goto loop and `offset + base` sums; tried here with `o = idx * 8` and sums: 91 ops). The ROM keeps &gOamUsedHead in r5 and idx*8 in r3 for the whole function and
  * puts y << 24 back into y's register; this build needs one more callee-saved register.
  * -fno-gcse gives the right size (276) but worse allocation. */
-void sub_08003DEC(u8 idx, s16 x, s16 y, u8 z) /* the ROM zero-extends x and y (u16); obj.h keeps s16 for the matching caller Obj_Update */
+void sub_08003DEC(idx, x, y, z) /* old-style: obj.h declares ints (Obj_Update reloads x/y with ldrsh); the ROM zero-extends x and y (u16), but u16 here scores 130 vs 108 */
+    u8 idx;
+    s16 x;
+    s16 y;
+    u8 z;
 {
     u8 prev = 0xFF;
     u8 cur = gOamUsedHead_03001260;

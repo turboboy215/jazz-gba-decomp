@@ -1,8 +1,43 @@
+diff --git a/gcc/c-decl.c b/gcc/c-decl.c
+index a710701..b7b212a 100755
+--- a/gcc/c-decl.c
++++ b/gcc/c-decl.c
+@@ -5471,7 +5471,7 @@ get_parm_info (void_at_end)
+ 	tree type = TREE_TYPE (decl);
+ 	DECL_ARG_TYPE (decl) = type;
+ #ifdef PROMOTE_PROTOTYPES
+-	if ((TREE_CODE (type) == INTEGER_TYPE
++	if (!flag_no_promote_parms && (TREE_CODE (type) == INTEGER_TYPE
+ 	     || TREE_CODE (type) == ENUMERAL_TYPE)
+ 	    && TYPE_PRECISION (type) < TYPE_PRECISION (integer_type_node))
+ 	  DECL_ARG_TYPE (decl) = integer_type_node;
+@@ -6745,7 +6745,7 @@ store_parm_decls ()
+ 			 useful for argument types like uid_t.  */
+ 		      DECL_ARG_TYPE (parm) = TREE_TYPE (parm);
+ #ifdef PROMOTE_PROTOTYPES
+-		      if ((TREE_CODE (TREE_TYPE (parm)) == INTEGER_TYPE
++		      if (!flag_no_promote_parms && (TREE_CODE (TREE_TYPE (parm)) == INTEGER_TYPE
+ 			   || TREE_CODE (TREE_TYPE (parm)) == ENUMERAL_TYPE)
+ 			  && TYPE_PRECISION (TREE_TYPE (parm))
+ 			  < TYPE_PRECISION (integer_type_node))
+diff --git a/gcc/c-typeck.c b/gcc/c-typeck.c
+index b0bfd9c..f2af2b9 100755
+--- a/gcc/c-typeck.c
++++ b/gcc/c-typeck.c
+@@ -1748,7 +1748,7 @@ convert_arguments (typelist, values, name, fundecl)
+ 						fundecl, name, parmnum + 1);
+ 	      
+ #ifdef PROMOTE_PROTOTYPES
+-	      if ((TREE_CODE (type) == INTEGER_TYPE
++	      if (!flag_no_promote_calls && (TREE_CODE (type) == INTEGER_TYPE
+ 		   || TREE_CODE (type) == ENUMERAL_TYPE)
+ 		  && (TYPE_PRECISION (type) < TYPE_PRECISION (integer_type_node)))
+ 		parmval = default_conversion (parmval);
 diff --git a/gcc/flags.h b/gcc/flags.h
-index 39e998e..1399907 100755
+index 39e998e..8e24d11 100755
 --- a/gcc/flags.h
 +++ b/gcc/flags.h
-@@ -457,3 +457,32 @@ extern int flag_fixed_debug_line_info;
+@@ -457,3 +457,34 @@ extern int flag_fixed_debug_line_info;
  
  /* Nonzero if prologue bug should be fixed.  */
  extern int flag_prologue_bugfix;
@@ -35,6 +70,8 @@ index 39e998e..1399907 100755
 +extern int flag_cprop_fix;
 +extern int flag_cprop_const_fix;
 +extern int flag_cprop_single_set;
++extern int flag_no_promote_calls;
++extern int flag_no_promote_parms;
 diff --git a/gcc/flow.c b/gcc/flow.c
 index 08db64d..6022d74 100755
 --- a/gcc/flow.c
@@ -412,10 +449,10 @@ index 9911f76..394907b 100755
  
  #define INDEX_REG_CLASS LO_REGS
 diff --git a/gcc/toplev.c b/gcc/toplev.c
-index ac8e21b..545cfbb 100755
+index ac8e21b..8bc3716 100755
 --- a/gcc/toplev.c
 +++ b/gcc/toplev.c
-@@ -591,6 +591,37 @@ int flag_fixed_debug_line_info = 0;
+@@ -591,6 +591,42 @@ int flag_fixed_debug_line_info = 0;
  /* Fix prologue bug in new compiler.  */
  int flag_prologue_bugfix = 0;
  
@@ -450,10 +487,15 @@ index ac8e21b..545cfbb 100755
 +int flag_cprop_const_fix = 0;
 +int flag_cprop_single_set = 0;
 +
++/* Nonzero: ignore PROMOTE_PROTOTYPES, i.e. narrow (char/short) prototype arguments are passed in
++   their own mode at calls (c-typeck.c) / parameters are received in it (c-decl.c).  */
++int flag_no_promote_calls = 0;
++int flag_no_promote_parms = 0;
++
  typedef struct
  {
      char *string;
-@@ -732,6 +763,28 @@ lang_independent_options f_options[] =
+@@ -732,6 +768,32 @@ lang_independent_options f_options[] =
       "Use hex instead of decimal in assembly output"},
      {"fix-debug-line", &flag_fixed_debug_line_info, 1,
       "Generate fixed DWARF line info"},
@@ -473,6 +515,10 @@ index ac8e21b..545cfbb 100755
 +     "Reload byte/halfword addresses into BASE_REGS, not LO_REGS (matches Jazz game code)"},
 +    {"cprop-const-fix", &flag_cprop_const_fix, 1,
 +     "Let gcse constant (not copy) propagation cross basic blocks (matches Jazz game code)"},
++    {"narrow-call-args", &flag_no_promote_calls, 1,
++     "Pass char/short prototype arguments unpromoted (no PROMOTE_PROTOTYPES; matches Jazz game code)"},
++    {"narrow-parms", &flag_no_promote_parms, 1,
++     "Receive char/short prototype parameters unpromoted (no PROMOTE_PROTOTYPES; matches Jazz game code)"},
 +    {"cprop-single-set", &flag_cprop_single_set, 1,
 +     "With -fcprop-const-fix, only for registers set once in the function"},
 +    {"cprop-fix", &flag_cprop_fix, 1,

@@ -112,7 +112,7 @@ void sub_0800078C(struct Sprite *s, int v) { s->flag1 = v; }
 
 u16 sub_08000790(struct Sprite *s) { return s->anim; }
 
-u16 sub_08000794(struct Sprite *s) { return s->frame; }
+int sub_08000794(struct Sprite *s) { return s->frame; }
 
 u32 sub_08000798(struct Sprite *s) { return s->tick; }
 

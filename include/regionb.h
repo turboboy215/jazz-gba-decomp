@@ -500,6 +500,11 @@ void sub_08301BC4(const void *src);
 void sub_08301E40(s32 a0);
 void sub_08301E4C(s32 a0);
 void sub_08306E28(struct Actor *a);
+void sub_082EDE68(struct Actor *a, int state);
+void sub_082E9620(struct Actor *a, int state);
+int sub_082E952C(struct Actor *a), sub_082EDD64(struct Actor *a);
+u8 sub_082E84D8(struct Actor *a), sub_082EB3A8(struct Actor *a), sub_082EDE34(struct Actor *a);
+u8 sub_083020A8(struct Sprite *s, int x, int y);
 s32 sub_083073B8(struct Actor *a);
 void sub_08307E84(s32);
 void sub_08307EC0(s32, s32, s32);
@@ -589,5 +594,30 @@ void sub_083100D4(s32 a);
 void sub_08305E54(void);
 void sub_08304AAC(void);
 void sub_083043E4(void);
+
+/* session 12 */
+void sub_082F0880(struct Actor *a, int state);   /* per-type SetState (jump table 083D64AC) */
+int sub_082F0608(struct Actor *a, int y, int w, int h);
+void sub_082F066C(struct Actor *a);
+int sub_082F086C(struct Actor *a);               /* a->unk5A <= 0 */
+u8 sub_08302078(int x, int y);                   /* on screen (camera 030038CC)? */
+void sub_08306DD4(struct Actor *a, s32 e8, u16 ec, s32 f0, int f4, u8 f5, u8 f6);
+u32 sub_0831683C(u32 fx);                        /* Sfx_IsPlaying */
+int sub_082EC1A0(struct Actor *a);
+/* a->unk5A == 0, one copy per object TU; int where the ROM's callers use the result unnarrowed */
+int sub_082EC240(struct Actor *a), sub_082ED378(struct Actor *a), sub_082E960C(struct Actor *a);
+u8 sub_082EE9AC(struct Actor *a), sub_082EFD94(struct Actor *a), sub_082E8B30(struct Actor *a);
+u8 sub_082EA7F8(struct Actor *a), sub_082EF2AC(struct Actor *a), sub_082EF82C(struct Actor *a);
+int sub_082ED2D0(struct Actor *a), sub_082EF204(struct Actor *a);
+u8 sub_082E8B44(struct Actor *a), sub_082EFDA8(struct Actor *a);
+u8 sub_082E8A9C(struct Actor *a), sub_082EFD00(struct Actor *a), sub_082EE918(struct Actor *a), sub_082EF798(struct Actor *a);
+void sub_082E8B98(struct Actor *a, int state), sub_082EFE08(struct Actor *a, int state);
+void sub_082ED38C(struct Actor *a, int state);
+void sub_082EC254(struct Actor *a, int state);   /* SetState */
+void sub_082EF840(struct Actor *a, int state);
+void sub_082F8A24(struct Actor *a, int type);    /* spawns a shot (jump table 083D6698) */
+void sub_082FB9D0(u8 *p);
+struct Spawner { u8 unk0[2]; u8 unk2; u8 unk3[0x10 - 3]; struct Actor *actor; };  /* passed to the shot spawners (082F7E20) */
+extern const u16 gUnk_083D6610[], gUnk_083D6618[], gUnk_083D6650[], gUnk_083D6660[];  /* per-difficulty damage? */
 
 #endif

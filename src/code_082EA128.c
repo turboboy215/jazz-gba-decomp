@@ -1,0 +1,20 @@
+#include "global.h"
+#include "actor.h"
+#include "sprite.h"
+#include "regionb.h"
+void sub_082EA128(struct Actor *a)
+{
+    if (a->unk8 != 13) {
+        a->unk8 = a->unk7;
+        sub_080006AC(&a->sprite);
+    }
+    if (a->unk30 == 0)
+        sub_08000680(&a->sprite, 25);
+    else
+        sub_08000680(&a->sprite, 24);
+    sub_08000704(&a->sprite);
+    if (a->unkD8 != 7 && a->unkD8 != 8)
+        sub_082E9620(a, 1);
+    if (sub_082E952C(a) == 1 && sub_082E960C(a) == 1)
+        sub_082E9620(a, 15);
+}

@@ -37,7 +37,12 @@ void sub_08002820(struct MultiBootParam *p)
     }
 }
 
-void sub_08002844(struct MultiBootParam *mp, const u8 *srcp, int length, u8 palette_color, s8 palette_speed)
+void sub_08002844(mp, srcp, length, palette_color, palette_speed)
+    struct MultiBootParam *mp;
+    const u8 *srcp;
+    int length;
+    u8 palette_color;
+    s8 palette_speed;
 {
     int i = 0;
 
