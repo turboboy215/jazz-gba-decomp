@@ -4,38 +4,6 @@
 
 	.thumb
 	.align 1, 0
-	.global sub_082FB9A8
-	.thumb_func
-sub_082FB9A8:
-	push {r4, lr}
-	ldr r4, [sp, #8]
-	strb r1, [r0, #2]
-	strh r2, [r0, #6]
-	strh r3, [r0, #4]
-	str r4, [r0, #20]
-	pop {r4}
-	pop {r0}
-	bx r0
-	.2byte 0x0000
-
-	.thumb
-	.align 1, 0
-	.global sub_082FB9BC
-	.thumb_func
-sub_082FB9BC:
-	push {r4, lr}
-	ldr r4, [sp, #8]
-	strb r1, [r0, #8]
-	strb r2, [r0, #10]
-	strb r3, [r0, #9]
-	strb r4, [r0, #11]
-	pop {r4}
-	pop {r0}
-	bx r0
-	.2byte 0x0000
-
-	.thumb
-	.align 1, 0
 	.global sub_082FB9D0
 	.thumb_func
 sub_082FB9D0:

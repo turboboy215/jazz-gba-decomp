@@ -254,6 +254,11 @@ with `tools/claim.py` → write C (start from `decomp/drafts/ADDR.c`) → `tools
 
 ## Log
 
+- 2026-12-01: `tools/jtbl.py` `still_long()` forward limit is now 250 (was thumb.md's 254): 082F0880 (a
+  17-case SetState) keeps `bls; b @long jump` in the ROM at an estimated distance of 252, and the largest
+  distance seen shortened is 212 (font.c). The exact rule (where agbcc measures from, how pools count) is
+  still unknown; every matched file is unchanged.
+
 - 2026-11-20: Link_Results3/4 99 to 32 ops with the giv-combine candidate above (not a flag yet);
   their remaining diffs are the pairs loop and k loop, byte-identical to Link_Results2's open items 2 and 3.
 - 2026-11-18: Link_Results2 96 to 83 ops. Its frag-bar loop needs two biv increments at loop time (giv

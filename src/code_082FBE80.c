@@ -93,7 +93,7 @@ void sub_082FBFF4(void)
     else
         sub_08311C50(21, 0);
     gUnk_03000D14 = zero = 0;
-    gUnk_03000D1C = zero;
+    gUnk_03000D1C[0] = zero;
     gPlayer_0300250C.unk40 = zero;
     gPlayer_0300250C.unk44 = zero;
     sub_08316F10(0, 0xC0, 60);

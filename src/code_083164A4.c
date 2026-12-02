@@ -31,7 +31,7 @@ void sub_08316500(void (*f)(void))
 void sub_0831650C(void)
 {
     gScene_02007978.unkAC = 1;
-    gUnk_03000D1C = 0;
+    gUnk_03000D1C[0] = 0;
     gUnk_03000D14 = 0;
 }
 

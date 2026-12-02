@@ -495,6 +495,8 @@ void sub_082FA350(s32 a0);
 void sub_082FA770(void);
 s32 sub_082FB250(u8 *p);
 void sub_082FB978(s32 a0, u8 *a1, s32 a2);
+void sub_082FB9A8(u8 *p, u8 kind, u16 a, u16 b, void *spawn);
+void sub_082FB9BC(u8 *p, u8 a, u8 b, u8 c, int d);
 void sub_082FB99C(u8 *a0);
 void sub_08301BC4(const void *src);
 void sub_08301E40(s32 a0);
@@ -614,10 +616,16 @@ u8 sub_082E8A9C(struct Actor *a), sub_082EFD00(struct Actor *a), sub_082EE918(st
 void sub_082E8B98(struct Actor *a, int state), sub_082EFE08(struct Actor *a, int state);
 void sub_082ED38C(struct Actor *a, int state);
 void sub_082EC254(struct Actor *a, int state);   /* SetState */
-void sub_082EF840(struct Actor *a, int state);
+void sub_082EF840(struct Actor *a, u32 state);
 void sub_082F8A24(struct Actor *a, int type);    /* spawns a shot (jump table 083D6698) */
 void sub_082FB9D0(u8 *p);
-struct Spawner { u8 unk0[2]; u8 unk2; u8 unk3[0x10 - 3]; struct Actor *actor; };  /* passed to the shot spawners (082F7E20) */
-extern const u16 gUnk_083D6610[], gUnk_083D6618[], gUnk_083D6650[], gUnk_083D6660[];  /* per-difficulty damage? */
+struct Spawner { u8 unk0[2]; u8 unk2; u8 unk3[0x10 - 3]; struct Actor *actor; u8 unk14[4]; };  /* 0x18 bytes, one per actor in gUnk_02004BC0 */
+extern struct Spawner gUnk_02004BC0[8];  /* passed to the shot spawners (082F7E20) */
+extern const u16 gUnk_083D65D0[], gUnk_083D6658[], gUnk_083D6688[], gUnk_083D6678[], gUnk_083D6620[], gUnk_083D6640[], gUnk_083D6670[], gUnk_083D6680[], gUnk_083D6648[], gUnk_083D6668[], gUnk_083D6628[], gUnk_083D6638[], gUnk_083D65F0[], gUnk_083D65D8[], gUnk_083D65E8[], gUnk_083D65F8[], gUnk_083D6608[], gUnk_083D6610[], gUnk_083D6618[], gUnk_083D6650[], gUnk_083D6660[];  /* per-difficulty damage? */
+
+/* session 13 */
+u8 sub_08000900(int x, int y, int dy, int ofsX, int ofsY, int width);   /* Map_HitCeiling */
+u8 sub_08003490(void);                                                    /* Link_IsMulti */
+extern u8 gUnk_030058EC[];   /* per player: who hit them last (owner actor's unk0) */
 
 #endif

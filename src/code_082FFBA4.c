@@ -211,7 +211,7 @@ void sub_083000F4(void)
         sub_0831A54C();
     sub_08311C50(7, 0);
     gUnk_03000D14 = 0;
-    gUnk_03000D1C = 0;
+    gUnk_03000D1C[0] = 0;
     gPlayer_0300250C.unk40 = 0;
     gPlayer_0300250C.unk44 = 0;
     sub_08316F10(0, 0xC0, 60);
@@ -225,7 +225,7 @@ void sub_08300148(void)
         sub_0831A54C();
     sub_08311C50(8, 0);
     gUnk_03000D14 = 0;
-    gUnk_03000D1C = 0;
+    gUnk_03000D1C[0] = 0;
     gPlayer_0300250C.unk40 = 0;
     gPlayer_0300250C.unk44 = 0;
     sub_08316F10(0, 0xC0, 60);

@@ -19,7 +19,9 @@ struct Actor {
     u8 unk9;
     u16 unkA;               /* +0x0A sub-state */
     u16 unkC;               /* +0x0C */
-    u8 unkE[0x1A - 0xE];
+    u8 unkE[0x10 - 0xE];
+    u16 unk10;              /* +0x10 attack pattern? (picks the shot offsets in 082F9214) */
+    u8 unk12[0x1A - 0x12];
     s16 unk1A;              /* +0x1A timer */
     s16 unk1C;              /* +0x1C */
     s16 unk1E;              /* +0x1E counter */
@@ -112,5 +114,7 @@ u8 sub_08000ECC(struct Shot *s, struct Actor *a);
 u8 sub_0800104C(struct Shot *s, struct Actor *a);
 u8 sub_080011F0(struct Actor *a, struct Actor **hit);
 u8 sub_08001238(struct Shot *s, struct Actor **hit);
+u8 sub_08000C00(int px, int py, struct Actor *a);   /* Actor_HitPoint */
+u8 sub_08000BB4(int x1, int y1, int x2, int y2, int r);   /* InBox */
 
 #endif

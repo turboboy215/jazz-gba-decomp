@@ -145,3 +145,33 @@ globals are in `include/main.h`. Near misses: `src/nonmatching/region_b.c`.
   (`t = R >> k; g[k] = t & 1;`), so cse keeps item 0's constant apart and loop.c hoists the others' (T432).
   `Link_ClientStart` also needed a `do { } while (0)` around `gMaxFrags = ...` to lift `gLinkRecv`'s
   priority just above `sel` (0.2133 vs 0.2143 without it, `tools/prio.sh`); T412.
+
+## Object code: shots, spawners, SetState (2026-12-01)
+
+The enemy/object code `082E8470-08309F28` is one TU per object type built from a few shapes:
+
+* **`struct Actor`** (0xF8, `include/actor.h`): `unk7` state, `unk8` previous state, `unkA` sub-state,
+  `unk10` attack pattern (u16, picks shot offsets), `unk1A` timer, `unk30` facing, `x`/`y` at +0x34/+0x38,
+  `unk3C` draw priority, `unk5A` hp (read as `(s16)`), `unk60` its spawner, `sprite` +0x64, `unkC8` state
+  callback. Actors: `gUnk_02004400[8]`, player `gPlayer_0300250C` (players 1-3 follow it, 248 bytes apart).
+* **Spawner** (`struct Spawner`, 0x18 bytes, `gUnk_02004BC0[8]`, one per actor, linked by 082F8A04):
+  +0 state, +1 kind, +2 shot kind, +4/+6 u16, +8..+14 bytes, +0x10 actor, +0x14 spawn function.
+  Setters 082FB978 / 082FB9A8 / 082FB9BC; the per-type setup switch 082F8A24 (near miss) picks the spawn
+  function per object kind.
+* **Shot** (`struct Shot`, 0x98, pool `gShots_030028FC[20]`): spawners (all 29 matched) call Shot_Alloc
+  and fill owner/facing/offsets/velocity/sprite; `Shot_DrawAll` 082F4BEC. Shot callbacks come in families:
+  - wall test (`Map_HitWall` -8,-8,8,8) then move, off-screen free, `Actor_HitShot2` vs the player ->
+    damage through `sub_08306DD4(&gPlayer, 1, table[difficulty], 2, 90, 1, 1)`, bank 0x08176790 (explosion)
+    and the next callback; else `Sprite_Animate` (082F4D44, 082F5120, 082F5358, 082F5D04, 082F6680, 082F7470);
+  - point hit (`Actor_HitPoint`) that turns the shot into an attached hit effect on the player
+    (082F58E4, 082F6378, 082F6BC8, 082F8458);
+  - homing shots steering toward the player with an 8-way anim (082F6070, 082F68AC, 082F7EFC, 082F866C);
+  - grab shots that attach to the player (`unk94`, `unk57` count; 082F6DF4, 082F7810, 082F7C00);
+  - melee hitboxes with a timer (082F4ED0, 082F7054, 082F75DC).
+  The damage tables `gUnk_083D65D0..083D6688` are u16 per difficulty (`gUnk_02007566`).
+* **SetState** (8 per-type functions, all matched): `a->unk7 = state; switch (state) { case N: a->unkC8 =
+  handler; ... }`, some restoring the previous state when the player is dead (`(s16)gPlayer.unk5A == 0`).
+  Generated with `tools/setstategen.py`.
+
+Still asm in this area: the link-play shot callbacks with a 4-player loop (082F9444 near miss, 082F9898,
+082F9DB0, 082FA37C, 082FAB1C, 082FB094 and their second functions), 082F8ED0/082F90F4, actor state handlers.

@@ -40,3 +40,19 @@ void sub_082FB99C(u8 *a0)
     *(u8 *)(a0 + 12) = 0;
     *(u8 *)(a0 + 14) = 0;
 }
+
+void sub_082FB9A8(u8 *p, u8 kind, u16 a, u16 b, void *spawn)
+{
+    *(u8 *)(p + 2) = kind;
+    *(u16 *)(p + 6) = a;
+    *(u16 *)(p + 4) = b;
+    *(void **)(p + 20) = spawn;
+}
+
+void sub_082FB9BC(u8 *p, u8 a, u8 b, u8 c, int d)
+{
+    *(u8 *)(p + 8) = a;
+    *(u8 *)(p + 10) = b;
+    *(u8 *)(p + 9) = c;
+    *(u8 *)(p + 11) = d;
+}

@@ -149,7 +149,9 @@ def still_long(moved):
             d = sum(est_len(x) for x in moved[k + 1:t]) + 2
         else:
             d = -sum(est_len(x) for x in moved[t:k])
-        if not -252 <= d <= 254:
+        # Forward limit 250, not thumb.md's 254: 082F0880 (17 cases, d = 252 here) is a long jump in the
+        # ROM; the largest d seen shortened is 212 (font.c). The exact rule is not known (session 13).
+        if not -252 <= d <= 250:
             keep.add(k)
     return keep
 

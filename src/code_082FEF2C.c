@@ -14,7 +14,7 @@ void sub_082FEF2C(void)
         sub_0831A54C();
     sub_08311C50(11, 0);
     gUnk_03000D14 = 0;
-    gUnk_03000D1C = 0;
+    gUnk_03000D1C[0] = 0;
     gPlayer_0300250C.unk40 = 0;
     gPlayer_0300250C.unk44 = 0;
     sub_08316F10(0, 0xC0, 60);

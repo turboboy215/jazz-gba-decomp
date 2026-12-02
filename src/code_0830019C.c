@@ -19,7 +19,7 @@ void sub_0830019C(void)
     sub_0831650C();
     sub_0831654C();
     gUnk_03000D14 = zero = 0;
-    gUnk_03000D1C = zero;
+    gUnk_03000D1C[0] = zero;
     gPlayer_0300250C.unk40 = zero;
     gPlayer_0300250C.unk44 = zero;
     sub_08316308(0, 0, 0, 0);

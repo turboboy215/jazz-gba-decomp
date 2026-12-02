@@ -87,6 +87,7 @@ with `git bundle create jazz-decomp.bundle --all`.
 | `python3 tools/cluster.py [MAX] [--exact]` | groups of unmatched region-B functions with the same code shape (masked literals/calls/immediates): solve one, generate the rest |
 | `python3 tools/lvlgen.py ADDR...` | work-file C for the level screen setup family (register-tracking generator; a model for other families) |
 | `python3 tools/spawngen.py ADDR... > work/spawn.c` | work-file C for shot spawners (Shot_Alloc + owner/facing/offsets/velocity/sprite/sound), from the disassembly |
+| `python3 tools/setstategen.py ADDR... > work/ss.c` | work-file C for per-type SetState functions (`a->unk7 = state; switch` on a ROM jump table; reads the table from baserom.gba, adds `rodata=`; extra stores by hand) |
 | `python3 tools/gax_songs.py` | song + level table dump → `docs/songs_generated.md` |
 | `CC1=tools/agbcc/bin/agbcc OPT=-fprologue-bugfix python3 tools/check_func.py f.c ADDR` | check a GAX function |
 | `make nonmatching` | compile the near misses: `src/gax/nonmatching/*.c`, `src/nonmatching/region_*.c` (not linked) |
@@ -107,6 +108,18 @@ with `git bundle create jazz-decomp.bundle --all`.
 To name a function, add `ADDR Name # [sure|likely] evidence` to `names.txt`, then run `split.py`.
 
 ## 4. State and next tasks (update this section every session)
+
+**State (2026-12-01, session 13):** **49.6% of live code in C (was 43.6%)**, ByteMatch report 885/1283 functions;
+`make compare` passes; compiler and prebuilt archive unchanged. 43 region-B functions, all object code:
+the **8 remaining shot spawners** (all 29 now done; 082F9214-style ones pick offsets from new Actor field
+`unk10`), **all 8 SetState jump tables** (`tools/setstategen.py`, tips T445/T446), **23 shot callbacks**
+(wall-hit, point-hit, homing, grab and melee families, listed in the new "Object code" section of
+`docs/region_b.md`), `Shot_DrawAll` 082F4BEC, the actor/spawner link init 082F8A04 and spawner setters
+082FB9A8/082FB9BC. `struct Spawner` is 0x18 bytes (`gUnk_02004BC0[8]`); `gUnk_03000D1C` is a u16 array
+indexed by Actor.unk0 (every `= 0` store became `[0] = 0`). **`tools/jtbl.py` change:** forward long-jump
+limit 250 (STRATEGY 2026-12-01), needed by 082F0880. New near misses at the end of
+`src/nonmatching/region_b.c`: 082F9444 (63 ops, 4-player hit loop givs) and 082F8A24 (28 ops, per-type
+spawner setup: 0xFFFF loaded into r1 then copied to r3). Tips T442-T446.
 
 **State (2026-11-30, session 12):** **43.6% of live code in C (was 36.6%)**, ByteMatch report 842/1283 functions;
 `make compare` passes. **Compiler changed: new flags `-fnarrow-call-args -fnarrow-parms`** (patch SHA1
@@ -222,16 +235,14 @@ section by hand.
 Next (session 10/11 note: the user wants matched code; bulk work on region B pays off far more than the
 Link_Results compiler hunt, so keep going there first):
 
-0. **Region-B object code, by shape.** `tools/cluster.py` has no families left (2026-11-30). The object code
-   is per-enemy TUs built from the same few shapes, so match by template instead: (a) the 8 shot spawners
-   left (`082F57A4`, `082F6D20`, `082F7A2C`, and the big `082F9214 082F9698 082F9AE0 082FA0A4 082FA8EC
-   082FAE68`: look for their loops); (b) shot update callbacks (each spawner's `callback` literal, e.g.
-   082F4FC8 was one; 28 asm files use u8 stack args now handled by the compiler); (c) actor state handlers
-   (`if (a->unk8 != N) { a->unk8 = a->unk7; ... }`, then the TU's damage handler + unk5A helper + SetState);
-   (d) the per-TU SetState jump-table functions (082EC254, 082ED38C, 082E9620, 082F0880, 082EDE68,
-   082EF840, 082E8B98, 082EFE08: `strb r1, [r0, #7]` + jump table) and update/move functions (082F066C).
-   Copy a matched sibling from `src/` and edit. Template list: `docs/region_b.md` is due for an "object code"
-   section (actor layout, state machine shape, which TU owns which helpers).
+0. **Region-B object code, by shape.** Spawners and SetState are done (2026-12-01); `docs/region_b.md`
+   "Object code" lists the shapes. Left: (a) the link-play shot callbacks with the 4-player loop (082F9444
+   near miss, 082F9898, 082F9DB0, 082FA37C, 082FAB1C, 082FB094 and their second functions): solve the loop
+   givs once (near-miss comment), the rest are copies; (b) 082F8A24's 0xFFFF register (near miss, one fix
+   gives all 28 cases); (c) actor state handlers (`if (a->unk8 != N) { a->unk8 = a->unk7; ... }`, the
+   `unkC8` targets of the SetState functions, e.g. 082F0D30...082F1AF0 for 082F0880), the per-TU damage
+   handlers and unk5A helpers still in asm, 082F8ED0/082F90F4; (d) update/move functions (082F066C).
+   Copy a matched sibling from `src/` and edit.
    **Then region B with the Ghidra drafts** (regenerate them first, see the tools table; `decomp/drafts` is
    gitignored). Work in clusters that share a struct: `0830F464`/`0830F5C8` (menu pages), `08314464`/`0831488C`
    (pickup update/collect, `pickup.h`), the scene loop `083152C4-08316734` (`scene.h`), the object code in

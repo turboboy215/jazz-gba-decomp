@@ -11,6 +11,7 @@
 - 2026-11-24: session 10: ~350 region B functions (lifted dialogue pages and helpers, trigger system, pickups). code decompiled to C: 69416 / 224008 bytes (30.99%)
 - 2026-11-26: session 11: ~140 region B functions (code families via tools/cluster.py: LCG copies, shot helpers, warp fades, level screen setups; AgbEEPROM at -O1; Fade_*). code decompiled to C: 81972 / 224008 bytes (36.59%)
 - 2026-11-30: session 12: 81 region B functions (compiler: -fnarrow-call-args/-fnarrow-parms; families: line-of-sight, attached shots, wall-hit shots, shot spawners via tools/spawngen.py, damage handlers, ~20 actor state pairs). code decompiled to C: 97732 / 224008 bytes (43.63%)
+- 2026-12-01: session 13: 43 region B functions (all 29 shot spawners done, all 8 SetState jump tables via tools/setstategen.py, 23 shot callbacks incl. homing/grab/melee families, Shot_DrawAll, spawner setters). code decompiled to C: 111056 / 224008 bytes (49.58%)
 
 ## Asm exceptions (kept as asm on purpose)
 - `asm/header.s`: cartridge header (logo incbin)
