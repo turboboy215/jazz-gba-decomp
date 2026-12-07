@@ -62,3 +62,6 @@
 - 2026-11-16: 24 menu item callbacks (0830AE38, 0830C034-0830C5C0, 0830D378-0830E93C). code decompiled to C: 38696 / 224008 bytes (17.27%); rate 50 bytes/hour; ETA 2027-04-20 03:25
 - 2026-11-18: sub_0830BB74 (0830BB74). code decompiled to C: 44084 / 224008 bytes (19.68%); rate 54 bytes/hour; ETA 2027-04-06 12:25
 - 2026-11-19: no new match. Link_Results2 83 -> 45 aligned-diff ops: frag-bar loop matches (i++ in both paths + redundant else-if label, tip T434); the sort's swap pointer giv is open. code decompiled to C: 44084 / 224008 bytes (19.68%)
+- 2026-12-07: Spawner_SetupByType (082F8A24): callers see sub_082FB9A8 with int parameters (tip T447). code decompiled to C: 112024 / 224008 bytes (50.01%); rate 88 bytes/hour; ETA 2027-01-29 10:43
+- 2026-12-07: sub_082F9444 (082F9444): players as the array gPlayers_0300250C[4] through a local pointer; new compiler flag -fgcse-coarse-mem (patch SHA1 7d66ae5e, new prebuilt archive). code decompiled to C: 112584 / 224008 bytes (50.26%); rate 89 bytes/hour; ETA 2027-01-28 22:20
+- 2026-12-07: session 14: link-play shot callbacks (082F9DB0/9F48, 082FA37C/A770, 082FAD1C, 082FB094, 082F90F4), 082F0880-type state handlers + damage handler 082F066C, actor pool init/alloc, player helpers; near misses 082FAB1C, 082F8ED0, 082F0D30. code decompiled to C: 118208 / 224008 bytes (52.77%); rate 93 bytes/hour; ETA 2027-01-23 22:38

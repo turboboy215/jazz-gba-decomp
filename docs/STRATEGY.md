@@ -181,6 +181,17 @@ that keeps SetKeyMapping and multiboot_2's MultiBootStartMaster byte-identical. 
 before on the callee side (a `u8` parameter is still zero-extended at entry), so `-fnarrow-parms` only shows
 on stack parameters. 28 asm files in region B use the strb/strh stack-argument pattern (most shot callbacks).
 
+**GCSE without alias analysis for loads (2026-12-07, session 14): `-fgcse-coarse-mem`.** The ROM's
+gcse treats every memory store as killing every load except constant-pool loads (RTX_UNCHANGING), as
+egcs 1.1 did before GCC 2.95's alias-aware `modify_mem_list`. Found on the link-play shot callback 082F9444:
+after `Actor_FindHit2(s, &hit)`, the ROM reloads `hit` from its stack slot (`ldr r0, [sp, #12]`) for the
+damage call after the stores `s->x = ...; s->callback = ...`, where pret's gcse proves the frame slot cannot
+alias a store through the parameter and PRE reuses the first load (`-fno-gcse` showed the reload; the
+PRE dump named the redundant insn). The rule had to spare unchanging loads: without that, Link_Main's
+`&gUnk_03000D38` pool loads changed. gcse.c `mems_conflict_for_gcse_p` and `compute_transp` (MEM case)
+check the flag first; every matched function (game code, SDK libs) is unchanged with it, and the near misses
+MultiBootMain and the old 082F9444 source improve. In `GAMEFLAGS`; patch SHA1 7d66ae5e, new prebuilt archive.
+
 Ruled out on 2026-11-30: letting PRE delete a constant-pool load when it is fully available on entry to its
 block (env test `JZ_AVIN` in gcse.c `pre_delete`; the line-of-sight functions 082E9384 want such a copy of
 `&gPlayer` in r6): 11 matched files change. The source-level fix worked instead (tip T437).
@@ -253,6 +264,9 @@ with `tools/claim.py` → write C (start from `decomp/drafts/ADDR.c`) → `tools
   and `include/*.h`. For many small functions at once use `tools/batch_check.py`.
 
 ## Log
+
+- 2026-12-07: compiler flag `-fgcse-coarse-mem` (above). 082F9444 and the other link-play shot callbacks
+  match; 49.6% -> 52.8% of live code in C.
 
 - 2026-12-01: `tools/jtbl.py` `still_long()` forward limit is now 250 (was thumb.md's 254): 082F0880 (a
   17-case SetState) keeps `bls; b @long jump` in the ROM at an estimated distance of 252, and the largest

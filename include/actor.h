@@ -25,7 +25,8 @@ struct Actor {
     s16 unk1A;              /* +0x1A timer */
     s16 unk1C;              /* +0x1C */
     s16 unk1E;              /* +0x1E counter */
-    u8 unk20[0x24 - 0x20];
+    s16 unk20;              /* +0x20 (set to 180 when hit) */
+    u8 unk22[2];
     s16 unk24;              /* +0x24 */
     u8 unk26[0x2E - 0x26];
     u8 unk2E;               /* +0x2E */

@@ -3,6 +3,15 @@
 #include "regionb.h"
 #include "sprite.h"
 #include "gax.h"
+#include "trigger.h"
+#include "map.h"
+#include "system.h"
+#include "text.h"
+#include "link.h"
+#include "obj.h"
+#include "resbank.h"
+#include "main.h"
+#include "pickup.h"
 void sub_082FAE68(struct Spawner *sp)
 {
     struct Shot *s;
@@ -72,4 +81,41 @@ void sub_082FAE68(struct Spawner *sp)
     }
     if (!(u8)sub_0831683C(34))
         GAX_fx(34);
+}
+
+void sub_082FB094(struct Shot *s)
+{
+    struct Actor *hit;
+    u8 m;
+    if (s->unk8 > 0) {
+        s->unk8--;
+        return;
+    }
+    if ((s16)s->unkC <= 0 || (s->unkC--, s->unk4 = 1, sub_08000990(s->x, s->y, s->unk1C, -8, -8, 8, 8))
+        || (s->x += s->unk1C, sub_08000A1C(s->x, s->y + 0x800, 0))) {
+        s->callback = (void *)0x082FB201;
+        return;
+    }
+    s->y += s->unk20;
+    if (s->unkE == 0)
+        sub_08000680(&s->sprite, 1);
+    else
+        sub_08000680(&s->sprite, 0);
+    sub_08000704(&s->sprite);
+    m = sub_08003490();
+    if (m) {
+        u32 i;
+        for (i = 0; i <= 3; i++) {
+            if (((struct Spawner *)s->owner)->actor != &gPlayers_0300250C[i] && gPlayers_0300250C[i].active
+                && sub_0800104C(s, &gPlayers_0300250C[i])) {
+                sub_08306DD4(&gPlayers_0300250C[i], 10, 10, 2, 2, 1, 0);
+                gUnk_030058EC[i] = ((struct Spawner *)s->owner)->actor->unk0;
+            }
+        }
+    } else if (sub_08001238(s, &hit) == 1) {
+        sub_08306DD4(hit, 10, 5, 2, 2, 0, 0);
+        return;
+    }
+    if (!sub_08003490() && !sub_08302078(s->x >> 8, s->y >> 8))
+        sub_082F4B78(s);
 }

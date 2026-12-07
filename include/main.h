@@ -190,6 +190,7 @@ extern const char gStr_083DB4B4[];   /* "Press % to Select a New Level" */
 
 /* ---- the player object (a struct Actor, actor.h) ---- */
 extern struct Actor gPlayer_0300250C;
+extern struct Actor gPlayers_0300250C[4];   /* the same, as the link-play player array (players 1-3 follow) */
 
 /* ---- save data: a 0x200-byte image of the 4 Kbit EEPROM (64 blocks of 8 bytes) ---- */
 struct SaveSlot {               /* 0x20 bytes, 4 of them after the 8-byte "turtles" magic */

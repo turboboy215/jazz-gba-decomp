@@ -4,40 +4,6 @@
 
 	.thumb
 	.align 1, 0
-	.global sub_082EB4AC
-	.thumb_func
-sub_082EB4AC:
-	adds r2, r0, #0
-	adds r0, #48
-	ldrb r0, [r0, #0]
-	cmp r0, #0
-	bne .L082EB4C8
-	movs r3, #0
-	ldr r0, [pc, #8]
-	ldr r1, [r0, #52]
-	ldr r0, [r2, #52]
-	cmp r1, r0
-	ble .L082EB4D6
-	b .L082EB4D4
-	movs r5, #12
-	lsls r0, r0, #12
-.L082EB4C8:
-	movs r3, #0
-	ldr r0, [pc, #16]
-	ldr r1, [r0, #52]
-	ldr r0, [r2, #52]
-	cmp r1, r0
-	bge .L082EB4D6
-.L082EB4D4:
-	movs r3, #1
-.L082EB4D6:
-	adds r0, r3, #0
-	bx lr
-	.2byte 0x0000
-	.4byte 0x0300250C
-
-	.thumb
-	.align 1, 0
 	.global sub_082EB4E0
 	.thumb_func
 sub_082EB4E0:

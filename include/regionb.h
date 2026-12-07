@@ -492,10 +492,10 @@ extern const char gStr_083DFA94[];
 void sub_082EA2C0(u8 *a0);
 s32 sub_082F29F4(u8 *a0);
 void sub_082FA350(s32 a0);
-void sub_082FA770(void);
+void sub_082FA770(struct Shot *s);
 s32 sub_082FB250(u8 *p);
 void sub_082FB978(s32 a0, u8 *a1, s32 a2);
-void sub_082FB9A8(u8 *p, u8 kind, u16 a, u16 b, void *spawn);
+void sub_082FB9A8(u8 *p, int kind, int a, int b, void *spawn);
 void sub_082FB9BC(u8 *p, u8 a, u8 b, u8 c, int d);
 void sub_082FB99C(u8 *a0);
 void sub_08301BC4(const void *src);
@@ -600,7 +600,7 @@ void sub_083043E4(void);
 /* session 12 */
 void sub_082F0880(struct Actor *a, int state);   /* per-type SetState (jump table 083D64AC) */
 int sub_082F0608(struct Actor *a, int y, int w, int h);
-void sub_082F066C(struct Actor *a);
+u8 sub_082F066C(struct Actor *a);   /* damage handler: hit flash, hp -= damage */
 int sub_082F086C(struct Actor *a);               /* a->unk5A <= 0 */
 u8 sub_08302078(int x, int y);                   /* on screen (camera 030038CC)? */
 void sub_08306DD4(struct Actor *a, s32 e8, u16 ec, s32 f0, int f4, u8 f5, u8 f6);
@@ -628,4 +628,7 @@ u8 sub_08000900(int x, int y, int dy, int ofsX, int ofsY, int width);   /* Map_H
 u8 sub_08003490(void);                                                    /* Link_IsMulti */
 extern u8 gUnk_030058EC[];   /* per player: who hit them last (owner actor's unk0) */
 
+void sub_082F234C(u32 i);
+void sub_082FB850(u32 i);
+void *sub_082FB23C(u8 *p);
 #endif

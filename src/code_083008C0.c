@@ -70,7 +70,7 @@ void sub_083009F0(void)
             extra[1] = 1;
     }
     sub_08311C50(9, 0);
-    gUnk_03000D14 = zero = 0;
+    gUnk_03000D14[0] = zero = 0;
     gUnk_03000D1C[0] = zero;
     gPlayer_0300250C.unk40 = zero;
     gPlayer_0300250C.unk44 = zero;

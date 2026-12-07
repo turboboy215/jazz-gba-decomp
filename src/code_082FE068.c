@@ -186,7 +186,7 @@ void sub_082FE5A0(void)
             extra[0] = 1;
     }
     sub_08311C50(4, 0);
-    gUnk_03000D14 = zero = 0;
+    gUnk_03000D14[0] = zero = 0;
     gUnk_03000D1C[0] = zero;
     gPlayer_0300250C.unk40 = zero;
     gPlayer_0300250C.unk44 = zero;

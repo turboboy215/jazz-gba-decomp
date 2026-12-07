@@ -39,6 +39,7 @@ u8 sub_08001E18(int bit);
 int sub_0831A548(int v); /* Sqrt (BIOS) */
 
 u8 sub_08000A1C(int x, int y, int checkBelow);       /* Map_OnSlope */
+u32 sub_08000AF8(int x, int y);                     /* Map_GetSlopeDir */
 void sub_08000A70(int *px, int *py, int checkBelow);  /* Map_SnapToSlope */
 
 #endif

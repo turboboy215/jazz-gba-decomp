@@ -41,7 +41,7 @@ void sub_082FB99C(u8 *a0)
     *(u8 *)(a0 + 14) = 0;
 }
 
-void sub_082FB9A8(u8 *p, u8 kind, u16 a, u16 b, void *spawn)
+void sub_082FB9A8(u8 *p, int kind, int a, int b, void *spawn)
 {
     *(u8 *)(p + 2) = kind;
     *(u16 *)(p + 6) = a;

@@ -210,7 +210,7 @@ void sub_083000F4(void)
     while (sub_08316F50())
         sub_0831A54C();
     sub_08311C50(7, 0);
-    gUnk_03000D14 = 0;
+    gUnk_03000D14[0] = 0;
     gUnk_03000D1C[0] = 0;
     gPlayer_0300250C.unk40 = 0;
     gPlayer_0300250C.unk44 = 0;
@@ -224,7 +224,7 @@ void sub_08300148(void)
     while (sub_08316F50())
         sub_0831A54C();
     sub_08311C50(8, 0);
-    gUnk_03000D14 = 0;
+    gUnk_03000D14[0] = 0;
     gUnk_03000D1C[0] = 0;
     gPlayer_0300250C.unk40 = 0;
     gPlayer_0300250C.unk44 = 0;

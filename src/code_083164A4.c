@@ -32,7 +32,7 @@ void sub_0831650C(void)
 {
     gScene_02007978.unkAC = 1;
     gUnk_03000D1C[0] = 0;
-    gUnk_03000D14 = 0;
+    gUnk_03000D14[0] = 0;
 }
 
 void sub_0831652C(void)

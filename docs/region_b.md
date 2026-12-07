@@ -173,5 +173,12 @@ The enemy/object code `082E8470-08309F28` is one TU per object type built from a
   handler; ... }`, some restoring the previous state when the player is dead (`(s16)gPlayer.unk5A == 0`).
   Generated with `tools/setstategen.py`.
 
-Still asm in this area: the link-play shot callbacks with a 4-player loop (082F9444 near miss, 082F9898,
-082F9DB0, 082FA37C, 082FAB1C, 082FB094 and their second functions), 082F8ED0/082F90F4, actor state handlers.
+Session 14 (2026-12-07): the link-play shot callbacks are C (082F9444, 082F9898, 082F9DB0/082F9F48 grab,
+082FA37C/082FA770 bouncing with the slope-bounce switch, 082FAD1C, 082FB094, 082F90F4), with the players as
+`gPlayers_0300250C[4]` (tip T448); `Spawner_SetupByType` 082F8A24 (callers see `sub_082FB9A8` with `int`
+parameters, T447); state handlers of the 082F0880 type (082F1088 death with the level palette switch,
+082F12E8, 082F13BC, 082F146C, 082F164C) and its damage handler 082F066C (`u8`, returns 1 when hit; Actor
+`unk20` is an s16 hit timer = 180). Near misses at the end of `src/nonmatching/region_b.c`: 082FAB1C (11 ops,
+spilled giv's zero register), 082F8ED0 (21, global-alloc swap of the two &s->sprite pseudos), 082F0D30 (2,
+pool base load order). Still asm here: the other actor types' state handlers (082F0968, 082F0B5C, 082F1794,
+082F1AF0, ...), actor inits such as 08309320, 082F2860/082F234C (player update).

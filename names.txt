@@ -426,3 +426,4 @@
 082EA43C Actor_SetD8ByFlag                # [likely] the actor with flagId id gets unkD8 = v; 1 if found
 08309DA0 Actor2_ClearD8                   # [likely]
 08309DB8 Actor2_SetD8ByFlag               # [likely] the actor with flagId id gets unkD8 = v; 1 if found
+082F8A24 Spawner_SetupByType               # [likely] per-type switch: Spawner_Init(type, a->unk60, a), sets shot kind type+10 and spawn function

@@ -14,7 +14,7 @@ CFLAGS  := -mthumb-interwork -Wimplicit -Wparentheses -O2 -fhex-asm -fno-merge-b
 # -fnarrow-call-args/-fnarrow-parms: no PROMOTE_PROTOTYPES (u8/u16 prototype args stay narrow, e.g.
 # strb stack args); Nintendo SDK libraries (splits.txt flavours o1/sdk) were built with promotion
 PROTOFLAGS := -fnarrow-call-args -fnarrow-parms
-GAMEFLAGS := -fgcse-no-const -fno-strict-aliasing -fcombine-givs-fix -fgcse-insert-before-copy -fgiv-keep-after-exit -fgcse-const-in-loops -fold-base-reg-class -fcprop-const-fix -fcprop-single-set $(PROTOFLAGS)
+GAMEFLAGS := -fgcse-no-const -fno-strict-aliasing -fcombine-givs-fix -fgcse-insert-before-copy -fgiv-keep-after-exit -fgcse-const-in-loops -fold-base-reg-class -fcprop-const-fix -fcprop-single-set -fgcse-coarse-mem $(PROTOFLAGS)
 # jump tables to .rodata (region A and game code); GAX keeps them inline (objects.mk sets JTBL := true)
 JTBL    := python3 tools/jtbl.py
 

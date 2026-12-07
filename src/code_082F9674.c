@@ -6,6 +6,12 @@
 #include "regionb.h"
 #include "sprite.h"
 #include "gax.h"
+#include "trigger.h"
+#include "system.h"
+#include "text.h"
+#include "link.h"
+#include "obj.h"
+#include "main.h"
 void sub_082F9674(struct Shot *s)
 {
     s->unk4 = 1;
@@ -76,4 +82,63 @@ void sub_082F9698(struct Spawner *sp)
         if (sub_08302078(s->x >> 8, s->y >> 8))
             GAX_fx(22);
     }
+}
+
+void sub_082F9898(struct Shot *s)
+{
+    struct Actor *hit;
+    u32 n = 0;
+    do {
+        if (sub_08000990(s->x, s->y, s->unk1C, -1, -1, 1, 1)
+            || sub_08000900(s->x, s->y, s->unk20, -1, -1, 1)
+            || sub_08000A1C(s->x, s->y, 0)) {
+            s->callback = (void *)0x082F9675;
+            return;
+        }
+        s->x += s->unk1C;
+        s->y += s->unk20;
+        if (sub_08003490()) {
+            u32 i;
+
+            for (i = 0; i <= 3; i++) {
+                if (i != ((struct Spawner *)s->owner)->actor->unk0 && gPlayers_0300250C[i].active
+                    && sub_0800104C(s, &gPlayers_0300250C[i])) {
+                    if (s->unkE == 0)
+                        sub_08000680(&s->sprite, 1);
+                    else
+                        sub_08000680(&s->sprite, 0);
+                    s->x = gPlayers_0300250C[i].x + (gPlayers_0300250C[i].unk50 << 8);
+                    s->callback = (void *)0x082F9ABD;
+                    sub_08306DD4(&gPlayers_0300250C[i], 1, 20, 2, 2, 0, 0);
+                    gUnk_030058EC[i] = ((struct Spawner *)s->owner)->actor->unk0;
+                }
+            }
+        } else if (sub_08001238(s, &hit) == 1) {
+            if (s->unkE == 0)
+                sub_08000680(&s->sprite, 1);
+            else
+                sub_08000680(&s->sprite, 0);
+            if (hit->unk58[0] != 0)
+                s->x = hit->x + (hit->unk50 << 8);
+            s->callback = (void *)0x082F9ABD;
+            sub_08306DD4(hit, 1, 3, 2, 0, 0, 0);
+            return;
+        }
+        if (sub_08003490()) {
+            if (!sub_08000BB4(s->x >> 8, s->y >> 8, ((struct Spawner *)s->owner)->actor->x >> 8,
+                              ((struct Spawner *)s->owner)->actor->y >> 8, 360)) {
+                sub_082F4B78(s);
+                return;
+            }
+        } else {
+            if (!sub_08302058(s->x >> 8, s->y >> 8)) {
+                sub_082F4B78(s);
+                return;
+            }
+        }
+        if (s->x < 0x800)
+            sub_082F4B78(s);
+        if (s->y < 0x800)
+            sub_082F4B78(s);
+    } while (++n != 2);
 }

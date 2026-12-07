@@ -162,218 +162,169 @@ done:
     return r;
 }
 
-/* ---- sub_082F9444 082F9444 ---- 63 diff ops (shot callback of spawner 082F9214: moves twice per frame,
- * hits other players in link play). Open: the player loop. The ROM keeps &gPlayer in r7 for the whole loop,
- * reduces `&p[i]` (r4), `&p[i].unk50` (sl) and `i * 248` (r9) as three givs and reads `p[i].x` as
- * `(r7 + 52) + r9`; this source combines x into r4's giv (and with `(&gPlayer_0300250C)[i]` instead of `p`
- * the base is reloaded each use, 103 ops). The pass counter `n` is in a stack slot in the ROM (r9 here).
- * Also: FindHit2 path loads `hit` into r0 before the other call args. */
-void sub_082F9444(struct Shot *s)
+/* ---- sub_082FAB1C 082FAB1C ---- 11 diff ops (link-play shot callback, session 14). Everything matches but
+ * the register allocation after the loop setup: the ROM spills the `i * 248` giv to sp+16 and stores the
+ * same zero register that set i (`movs r0, #0; mov r9, r0; ... str r0, [sp, #16]`); here loop.c emits the
+ * giv's init as its own constant 0 (`movs r3, #0; str r3`) and the temporaries shift r1-r3. A second
+ * counter (`o += 248`) is worse (20-25), as are `int i`, `i < 4`, a do-while and an `a = &p[i]` local. */
+void sub_082FAB1C(struct Shot *s)
 {
     struct Actor *hit;
-    u32 n = 0;
-    do {
-        if (sub_08000990(s->x, s->y, s->unk1C, -1, -1, 1, 1)
-            || sub_08000900(s->x, s->y, s->unk20, -1, -1, 1)
-            || sub_08000A1C(s->x, s->y, 0)) {
-            s->callback = (void *)0x082F9675;
-            return;
-        }
-        s->x += s->unk1C;
-        s->y += s->unk20;
-        if (sub_08003490()) {
-            u32 i;
-            struct Actor *p = &gPlayer_0300250C;
-            for (i = 0; i <= 3; i++) {
-                if (i != ((struct Spawner *)s->owner)->actor->unk0 && p[i].active
-                    && sub_0800104C(s, &p[i])) {
-                    if (s->unkE == 0)
-                        sub_08000680(&s->sprite, 1);
-                    else
-                        sub_08000680(&s->sprite, 0);
-                    s->x = p[i].x + (p[i].unk50 << 8);
-                    s->callback = (void *)0x082F9675;
-                    sub_08306DD4(&p[i], 1, 15, 2, 2, 0, 0);
-                    gUnk_030058EC[i] = ((struct Spawner *)s->owner)->actor->unk0;
-                }
+    u8 m;
+    if (sub_08000990(s->x, s->y, s->unk1C, -8, -8, 8, 8) || sub_08000A1C(s->x, s->y, 0)
+        || sub_08000900(s->x, s->y, s->unk20, -8, 8, -8)) {
+        s->callback = (void *)0x082FAD1D;
+        sub_080003FC(&s->sprite, (struct AnimBank *)0x08176790);
+        sub_080006AC(&s->sprite);
+        return;
+    }
+    s->x += s->unk1C;
+    s->y += s->unk20;
+    m = sub_08003490();
+    if (m) {
+        u32 i;
+        for (i = 0; i <= 3; i++) {
+            if (gPlayers_0300250C[i].active && &gPlayers_0300250C[i] != ((struct Spawner *)s->owner)->actor && sub_0800104C(s, &gPlayers_0300250C[i])) {
+                s->callback = (void *)0x082FAD1D;
+                sub_080003FC(&s->sprite, (struct AnimBank *)0x08176790);
+                sub_080006AC(&s->sprite);
+                sub_08306DD4(&gPlayers_0300250C[i], 9, 128, 2, 2, 1, 0);
+                gUnk_030058EC[i] = ((struct Spawner *)s->owner)->actor->unk0;
             }
-        } else if (sub_08001238(s, &hit) == 1) {
-            if (s->unkE == 0)
-                sub_08000680(&s->sprite, 1);
-            else
-                sub_08000680(&s->sprite, 0);
-            if (hit->unk58[0] != 0)
-                s->x = hit->x + (hit->unk50 << 8);
-            s->callback = (void *)0x082F9675;
-            sub_08306DD4(hit, 1, 3, 2, 0, 0, 0);
-            return;
-        }
-        if (sub_08003490()) {
             if (!sub_08000BB4(s->x >> 8, s->y >> 8, ((struct Spawner *)s->owner)->actor->x >> 8,
-                              ((struct Spawner *)s->owner)->actor->y >> 8, 360)) {
-                sub_082F4B78(s);
-                return;
-            }
-        } else {
-            if (!sub_08000BB4(s->x >> 8, s->y >> 8, ((struct Spawner *)s->owner)->actor->x >> 8,
-                              ((struct Spawner *)s->owner)->actor->y >> 8, 240)) {
-                sub_082F4B78(s);
-                return;
+                              ((struct Spawner *)s->owner)->actor->y >> 8, 500)) {
+                s->callback = (void *)0x082FA771;
+                sub_080003FC(&s->sprite, (struct AnimBank *)0x08176790);
+                sub_080006AC(&s->sprite);
             }
         }
-        if (s->x < 0x800)
-            sub_082F4B78(s);
-        if (s->y < 0x800)
-            sub_082F4B78(s);
-    } while (++n < 2);
+    } else if (sub_08001238(s, &hit) == 1) {
+        s->callback = (void *)0x082FAD1D;
+        sub_080003FC(&s->sprite, (struct AnimBank *)0x08176790);
+        sub_080006AC(&s->sprite);
+        sub_08306DD4(hit, 9, 20, 2, 2, 0, 0);
+        return;
+    }
+    if (s->timer > 0) {
+        s->timer--;
+    } else {
+        s->callback = (void *)0x082FAD1D;
+        sub_080003FC(&s->sprite, (struct AnimBank *)0x08176790);
+        sub_080006AC(&s->sprite);
+    }
+    sub_08000704(&s->sprite);
 }
 
-/* ---- sub_082F8A24 082F8A24 ---- 28 diff ops (per-type shot spawner setup, 28 cases; jump table 083D6698):
- * every case loads 0xFFFF into r1 and copies it to r3, where the ROM loads it straight into r3 (then
- * `adds r2, r3, #0` in the shared tail). Parameter types of sub_082FB9A8 (u16/int/s32) and `-1` do not
- * change it. Generated from the jump table (session 13). */
-void sub_082F8A24(struct Actor *a, int type)
+/* ---- sub_082F8ED0 082F8ED0 ---- 21 diff ops (bouncing shot whose owner is the actor itself, session 14):
+ * global-alloc swaps the two &s->sprite pseudos (ROM: the outer one r8, the loop's copy r9; here 242 gets r9,
+ * prio 0.148 < 0.167), and the not-hit path keeps unk8 in r4 instead of r6, so the two damage calls share one
+ * insn more than in the ROM. A Sprite pointer local, `!s->unk8`, an `int`/`u32` ok flag and passing unk8 as
+ * the zero argument are all worse or the same. */
+void sub_082F8ED0(struct Shot *s)
 {
-    switch (type) {
-    case 0:
-        sub_082FB978(0, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 10, 0xFFFF, 0xFFFF, (void *)0x082F4C69);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 1:
-        sub_082FB978(1, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 11, 0xFFFF, 0xFFFF, (void *)0x082F4E91);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 2:
-        sub_082FB978(2, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 12, 0xFFFF, 0xFFFF, (void *)0x082F4F89);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 3:
-        sub_082FB978(3, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 13, 0xFFFF, 0xFFFF, (void *)0x082F5065);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 4:
-        sub_082FB978(4, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 14, 0xFFFF, 0xFFFF, (void *)0x082F5295);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 5:
-        sub_082FB978(5, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 15, 0xFFFF, 0xFFFF, (void *)0x082F5539);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 6:
-        sub_082FB978(6, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 16, 0xFFFF, 0xFFFF, (void *)0x082F56C5);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 7:
-        sub_082FB978(7, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 17, 0xFFFF, 0xFFFF, (void *)0x082F57A5);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 8:
-        sub_082FB978(8, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 18, 0xFFFF, 0xFFFF, (void *)0x082F5A1D);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 9:
-        sub_082FB978(9, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 19, 0xFFFF, 0xFFFF, (void *)0x082F5F8D);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 10:
-        sub_082FB978(10, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 20, 0xFFFF, 0xFFFF, (void *)0x082F5C35);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 11:
-        sub_082FB978(11, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 21, 0xFFFF, 0xFFFF, (void *)0x082F62D1);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 12:
-        sub_082FB978(12, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 22, 0xFFFF, 0xFFFF, (void *)0x082F64C9);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 13:
-        sub_082FB978(13, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 23, 0xFFFF, 0xFFFF, (void *)0x082F65C9);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 14:
-        sub_082FB978(14, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 24, 0xFFFF, 0xFFFF, (void *)0x082F67D1);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 15:
-        sub_082FB978(15, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 25, 0xFFFF, 0xFFFF, (void *)0x082F6B25);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 16:
-        sub_082FB978(16, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 26, 0xFFFF, 0xFFFF, (void *)0x082F6D21);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 17:
-        sub_082FB978(17, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 27, 0xFFFF, 0xFFFF, (void *)0x082F7015);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 18:
-        sub_082FB978(18, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 28, 0xFFFF, 0xFFFF, (void *)0x082F70F1);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 19:
-        sub_082FB978(19, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 29, 0xFFFF, 0xFFFF, (void *)0x082F73B5);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 20:
-        sub_082FB978(20, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 30, 0xFFFF, 0xFFFF, (void *)0x082F759D);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 21:
-        sub_082FB978(21, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 31, 0xFFFF, 0xFFFF, (void *)0x082F7755);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 22:
-        sub_082FB978(22, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 32, 0xFFFF, 0xFFFF, (void *)0x082F7A2D);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 27:
-        sub_082FB978(27, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 37, 0xFFFF, 0xFFFF, (void *)0x082F7E21);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 23:
-        sub_082FB978(23, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 33, 0xFFFF, 0xFFFF, (void *)0x082F8175);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 24:
-        sub_082FB978(24, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 34, 0xFFFF, 0xFFFF, (void *)0x082F8591);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 25:
-        sub_082FB978(25, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 35, 0xFFFF, 0xFFFF, (void *)0x082F838D);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
-    case 26:
-        sub_082FB978(26, a->unk60, (s32)a);
-        sub_082FB9A8(a->unk60, 36, 0xFFFF, 0xFFFF, (void *)0x082F890D);
-        sub_082FB9BC(a->unk60, 0, 1, 0, 0);
-        break;
+    struct Actor *hit;
+    u8 m;
+    if (sub_08000990(s->x, s->y, s->unk1C, -6, -6, 6, 6)) {
+        s->unkE = 1 - s->unkE;
+        s->unk1C = -s->unk1C;
     }
+    sub_08000704(&s->sprite);
+    s->x += s->unk1C;
+    if (sub_08000900(s->x, s->y, s->unk20, -6, -6, 6))
+        s->unk20 = -s->unk20;
+    s->y += s->unk20;
+    s->unk20 += 64;
+    m = sub_08003490();
+    if (m) {
+        u32 i;
+        for (i = 0; i <= 3; i++) {
+            if (gPlayers_0300250C[i].active && sub_0800104C(s, &gPlayers_0300250C[i])) {
+                u8 ok = 1;
+                if (((struct Actor *)s->owner) == &gPlayers_0300250C[i] && s->unk8 > 0) {
+                    s->unk8--;
+                    ok = 0;
+                }
+                if (ok) {
+                    sub_080003FC(&s->sprite, (struct AnimBank *)0x08176790);
+                    sub_080006AC(&s->sprite);
+                    s->callback = (void *)0x082F90F5;
+                    sub_08306DD4(&gPlayers_0300250C[i], 5, 60, 2, 2, 1, 0);
+                    gUnk_030058EC[i] = ((struct Actor *)s->owner)->unk0;
+                }
+            }
+        }
+    } else if (sub_08001238(s, &hit) == 1) {
+        sub_080003FC(&s->sprite, (struct AnimBank *)0x08176790);
+        sub_080006AC(&s->sprite);
+        s->callback = (void *)0x082F90F5;
+        sub_08306DD4(hit, 5, 15, 2, 0, 0, 0);
+        return;
+    } else if (s->unk8 == 0) {
+        if (sub_0800104C(s, ((struct Actor *)s->owner))) {
+            sub_080003FC(&s->sprite, (struct AnimBank *)0x08176790);
+            sub_080006AC(&s->sprite);
+            s->callback = (void *)0x082F90F5;
+            sub_08306DD4(((struct Actor *)s->owner), 5, 15, 2, 45, 1, 0);
+            return;
+        }
+    } else {
+        s->unk8--;
+    }
+    if (sub_08000A1C(s->x, s->y + 0x600, 0) && s->unk20 >= 0) {
+        if (s->timer != 0)
+            goto kill;
+        s->timer = 6;
+        s->unk20 = -(s->unk20 >> 1);
+        if (s->unk20 > -0x200)
+            s->unk20 = -0x200;
+    }
+    if (s->timer != 0 && --s->timer == 0) {
+    kill:
+        sub_080003FC(&s->sprite, (struct AnimBank *)0x08176790);
+        sub_080006AC(&s->sprite);
+        s->callback = (void *)0x082F90F5;
+    }
+}
+
+/* ---- sub_082F0D30 082F0D30 ---- 2 diff ops (state 0 of the 082F0880 type, session 14): the ROM loads the
+ * actor pool base after the hoisted `128` and &a->sprite, here before them. `e = &pool[i]` / `pool[i].unk24`
+ * reduce to &unk24 instead (8 ops); a do-while, `(e->unk24 += 2) > 128` and other increment orders stay at 2. */
+void sub_082F0D30(struct Actor *a)
+{
+    u32 i;
+    struct Actor *e;
+    if (a->unk8 != 0) {
+        a->unk8 = a->unk7;
+        if (a->unkD8 != 21 && a->unkD8 != 22) {
+            if (gPlayer_0300250C.x < a->x)
+                a->unk30 = 1;
+            else
+                a->unk30 = 0;
+        }
+        if (a->unk30 == 0)
+            sub_08000680(&a->sprite, 1);
+        else
+            sub_08000680(&a->sprite, 0);
+        sub_080006AC(&a->sprite);
+    }
+    if (!(u8)sub_0831683C(51))
+        GAX_fx(51);
+    for (i = 0, e = gUnk_02004400; i < MAX_ACTORS; e++, i++) {
+        e->unk24 += 2;
+        if (e->unk24 > 128)
+            e->unk24 = 128;
+    }
+    if (!sub_080006C4(&a->sprite)) {
+        if (a->unkD8 == 21 || a->unkD8 == 22)
+            sub_080006AC(&a->sprite);
+        if (a->unk24 > 0)
+            sub_082F0880(a, 15);
+    }
+    if (sub_08000A1C(a->x, a->y, 1)) {
+        sub_08000A70(&a->x, &a->y, 1);
+        a->unk44 = 0;
+    }
+    sub_082F066C(a);
+    if (sub_082F086C(a) == 1)
+        sub_082F0880(a, 5);
 }

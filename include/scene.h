@@ -26,7 +26,7 @@ extern void (*gScenePage_03005A40)(void);
 extern s32 gUnk_03005A3C;
 extern u8 gUnk_030059DD;
 extern u16 gUnk_03000D1C[];   /* per-actor flags? indexed by Actor.unk0 (082F9AE0) */
-extern u16 gUnk_03000D14;
+extern u16 gUnk_03000D14[];   /* per player (with gUnk_03000D1C) */
 
 void sub_08004A1C(void);   /* Text_ClearAll */
 void sub_083152C4(void);

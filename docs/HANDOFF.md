@@ -40,14 +40,15 @@ with `git bundle create jazz-decomp.bundle --all`.
 * ROM `AJJE`, SHA1 `9fb012b46350615cfa4dd0fc7d11fc21903d39e0`, 4 MiB.
 * **Compiler: `old_agbcc -O2 -mthumb-interwork -fno-merge-blocks -fdelete-dead-after-reload -fgcse-no-const
   -fno-strict-aliasing -fcombine-givs-fix -fgcse-insert-before-copy -fgiv-keep-after-exit -fgcse-const-in-loops
-  -fold-base-reg-class -fcprop-const-fix -fcprop-single-set -fnarrow-call-args -fnarrow-parms`** for game
+  -fold-base-reg-class -fcprop-const-fix -fcprop-single-set -fgcse-coarse-mem -fnarrow-call-args -fnarrow-parms`** for game
   code (the default in Makefile and all tools). All but `-fno-strict-aliasing` come from our patch
   (`tools/agbcc-jazz.patch`); stock pret agbcc rejects them. The last two (session 12) turn off
   PROMOTE_PROTOTYPES: u8/u16 stack args are `strb`/`strh`; the Nintendo SDK libs (splits.txt flavours
-  `o1`, `sdk`) promote and build without them (`SDK=1` for check_func). Tip T438 for prototypes. The ROM's
+  `o1`, `sdk`) promote and build without them (`SDK=1` for check_func). Tip T438 for prototypes.
+  `-fgcse-coarse-mem` (session 14): gcse lets any store kill every non-constant load (no alias analysis). The ROM's
   compiler was a GCC snapshot from before several Cygnus changes. Details in `docs/STRATEGY.md`, including how
   to test a new compiler idea in minutes. **When a near miss resists, suspect the compiler:** that found
-  all nine flags. **GAX needs `agbcc -fprologue-bugfix`** with only the first two (splits.txt flavour `bugfix`,
+  all ten flags. **GAX needs `agbcc -fprologue-bugfix`** with only the first two (splits.txt flavour `bugfix`,
   objects.mk empties `GAMEFLAGS`); several GAX functions don't match with `old_agbcc`, and it breaks with the new flags.
 * Code regions: A `080002E0-08012974` (live library `…-080053A0`, then the **Single Pak multiboot
   client image** `080053A0-080193A0`, a separate program with its own GAX copy that `Link_Main`
@@ -108,6 +109,19 @@ with `git bundle create jazz-decomp.bundle --all`.
 To name a function, add `ADDR Name # [sure|likely] evidence` to `names.txt`, then run `split.py`.
 
 ## 4. State and next tasks (update this section every session)
+
+**State (2026-12-07, session 14):** **52.8% of live code in C (was 49.6%)**; `make compare` passes.
+**Compiler changed: new flag `-fgcse-coarse-mem`** (patch SHA1 7d66ae5e, new prebuilt archive copied to the
+user's folder; STRATEGY.md 2026-12-07): the ROM's gcse kills every non-constant load at any store, so a
+stack slot (`&hit` out-parameter) is reloaded after `s->x = ...`. 22 region-B functions: all the link-play
+shot callbacks with the 4-player loop (082F9444, 082F9898, 082F9DB0 + 082F9F48, 082FA37C + 082FA770,
+082FAD1C, 082FB094, 082F90F4; players as the new array `gPlayers_0300250C[4]`, tip T448), `Spawner_SetupByType`
+082F8A24 (`sub_082FB9A8` now takes `int` parameters, T447), the 082F0880 type's state handlers 082F1088
+(death), 082F12E8, 082F13BC, 082F146C, 082F164C and damage handler 082F066C, actor pool init/alloc
+082EA27C/082EA29C (`i != 8`, T449), facing helpers 082EE9C0/082EB4AC, player helpers 082F2760/082F27E8/082F29E4.
+Header changes: `gUnk_03000D14` is a u16 array like `gUnk_03000D1C`; Actor `unk20` is an s16; `sub_082FA770`
+takes a `struct Shot *`; `Map_GetSlopeDir` (`sub_08000AF8`) declared in map.h. New near misses at the end of
+`src/nonmatching/region_b.c`: 082FAB1C (11 ops), 082F8ED0 (21), 082F0D30 (2). Tips T447-T452.
 
 **State (2026-12-01, session 13):** **49.6% of live code in C (was 43.6%)**, ByteMatch report 885/1283 functions;
 `make compare` passes; compiler and prebuilt archive unchanged. 43 region-B functions, all object code:
@@ -235,14 +249,16 @@ section by hand.
 Next (session 10/11 note: the user wants matched code; bulk work on region B pays off far more than the
 Link_Results compiler hunt, so keep going there first):
 
-0. **Region-B object code, by shape.** Spawners and SetState are done (2026-12-01); `docs/region_b.md`
-   "Object code" lists the shapes. Left: (a) the link-play shot callbacks with the 4-player loop (082F9444
-   near miss, 082F9898, 082F9DB0, 082FA37C, 082FAB1C, 082FB094 and their second functions): solve the loop
-   givs once (near-miss comment), the rest are copies; (b) 082F8A24's 0xFFFF register (near miss, one fix
-   gives all 28 cases); (c) actor state handlers (`if (a->unk8 != N) { a->unk8 = a->unk7; ... }`, the
-   `unkC8` targets of the SetState functions, e.g. 082F0D30...082F1AF0 for 082F0880), the per-TU damage
-   handlers and unk5A helpers still in asm, 082F8ED0/082F90F4; (d) update/move functions (082F066C).
-   Copy a matched sibling from `src/` and edit.
+0. **Region-B object code, by shape.** Spawners, SetState and the link-play shot callbacks are done
+   (2026-12-07); `docs/region_b.md` "Object code" lists the shapes. Left: (a) the near misses 082F0D30 (2 ops),
+   082FAB1C (11), 082F8ED0 (21), each comment says what was tried; (b) actor state handlers
+   (`if (a->unk8 != N) { a->unk8 = a->unk7; ... }`, the `unkC8` targets of the SetState functions): copy
+   the 082F0880 type's handlers in `src/code_082F11A0.c`, `code_082F13BC.c`, `code_082F151C.c` (anim pair by
+   `unk30`, `Map_OnSlope`/`Map_SnapToSlope`, damage handler, `sub_082F086C(a) == 1` -> state 5); the death
+   state (082F1088) and damage handler (082F066C) carry a `switch (gUnk_03003F0C)` palette block that other
+   types repeat; (c) the per-TU damage handlers and unk5A helpers still in asm; (d) update/move functions,
+   actor inits (08309320). Copy a matched sibling from `src/` and edit; `python3 tools/cluster.py` finds no
+   exact families any more, so look for siblings by the calls they make (Sprite_SetPalette + 03003F0C, etc.).
    **Then region B with the Ghidra drafts** (regenerate them first, see the tools table; `decomp/drafts` is
    gitignored). Work in clusters that share a struct: `0830F464`/`0830F5C8` (menu pages), `08314464`/`0831488C`
    (pickup update/collect, `pickup.h`), the scene loop `083152C4-08316734` (`scene.h`), the object code in
