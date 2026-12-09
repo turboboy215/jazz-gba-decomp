@@ -70,3 +70,5 @@
 08312FB8  # trigger init: tick/frame 0 + callback
 08312FEC  # trigger init: tick/frame 0 + callback
 083171A0  # EepromTimerIntr (only reached through a pointer)
+08309E74  # empty actor draw callback (unkD4 of 08309770)
+08308F7C  # actor init after 08308F58's pool (unkC8 = 08308FA0, empty draw)

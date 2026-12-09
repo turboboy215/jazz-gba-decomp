@@ -102,3 +102,8 @@ u8 sub_082F066C(struct Actor *a)
     }
     return 0;
 }
+
+int sub_082F086C(struct Actor *a)
+{
+    return a->unk5A <= 0;
+}

@@ -118,7 +118,7 @@ void sub_082F9898(struct Shot *s)
                 sub_08000680(&s->sprite, 1);
             else
                 sub_08000680(&s->sprite, 0);
-            if (hit->unk58[0] != 0)
+            if (hit->unk58 != 0)
                 s->x = hit->x + (hit->unk50 << 8);
             s->callback = (void *)0x082F9ABD;
             sub_08306DD4(hit, 1, 3, 2, 0, 0, 0);

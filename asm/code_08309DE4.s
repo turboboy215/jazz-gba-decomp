@@ -90,7 +90,14 @@ sub_08309E38:
 	pop {r1}
 	bx r1
 	.2byte 0x0000
-	.4byte 0x00004770
+
+	.thumb
+	.align 1, 0
+	.global sub_08309E74
+	.thumb_func
+sub_08309E74:
+	bx lr
+	movs r0, r0
 
 	.thumb
 	.align 1, 0
@@ -149,40 +156,6 @@ sub_08309E78:
 	adds r0, r4, #0
 	bl Sprite_Draw
 .L08309EE4:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.2byte 0x0000
-
-	.thumb
-	.align 1, 0
-	.global sub_08309EEC
-	.thumb_func
-sub_08309EEC:
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	ldrb r0, [r5, #2]
-	cmp r0, #0
-	beq .L08309F20
-	ldrb r0, [r5, #3]
-	cmp r0, #0
-	beq .L08309F20
-	adds r4, r5, #0
-	adds r4, #100
-	adds r0, r4, #0
-	bl sub_08000604
-	ldr r1, [r5, #52]
-	asrs r1, r1, #8
-	ldr r2, [r5, #56]
-	asrs r2, r2, #8
-	adds r0, r5, #0
-	adds r0, #60
-	ldrb r3, [r0, #0]
-	adds r0, r4, #0
-	bl sub_08000684
-	adds r0, r4, #0
-	bl Sprite_Draw
-.L08309F20:
 	pop {r4, r5}
 	pop {r0}
 	bx r0

@@ -12,7 +12,7 @@
 #include "map.h"
 #include "pickup.h"
 #include "trigger.h"
-u8 sub_082EE9AC(struct Actor *a)
+int sub_082EE9AC(struct Actor *a)
 {
     return *(s16 *)((u8 *)a + 0x5A) == 0;
 }

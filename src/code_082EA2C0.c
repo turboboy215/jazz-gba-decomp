@@ -13,9 +13,9 @@
 #include "system.h"
 #include "text.h"
 #include "regionb.h"
-void sub_082EA2C0(u8 *a0)
+void sub_082EA2C0(struct Actor *a)
 {
-    *(u8 *)(a0 + 1) = 0;
-    sub_080005D4((a0 + 100));
-    *(u16 *)(a0 + 224) = 255;
+    a->active = 0;
+    sub_080005D4(&a->sprite);
+    a->flagId = 255;
 }

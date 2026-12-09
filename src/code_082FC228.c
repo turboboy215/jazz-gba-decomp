@@ -13,6 +13,8 @@
 #include "system.h"
 #include "text.h"
 #include "regionb.h"
+#include "pickup.h"
+#include "trigger.h"
 void sub_082FC228(void)
 {
     sub_0831650C();
@@ -144,4 +146,24 @@ void sub_082FC648(void)
 void sub_082FC64C(void)
 {
 
+}
+
+void sub_082FC650(void)
+{
+    int x, n;
+    sub_0831650C();
+    sub_0831654C();
+    sub_08316308(0, 0, 0, 0);
+    x = gPlayer_0300250C.x >> 8;
+    if (x > 370)
+        n = 1;
+    else if (x > 179)
+        goto next;
+    else
+        n = 2;
+    sub_08316098(n, 0, 0, 35);
+    sub_08316500(sub_082FC650);
+    return;
+next:
+    sub_08316500(sub_082FC6A8);
 }

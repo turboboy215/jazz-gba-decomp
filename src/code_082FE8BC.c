@@ -13,6 +13,8 @@
 #include "system.h"
 #include "text.h"
 #include "regionb.h"
+#include "pickup.h"
+#include "trigger.h"
 void sub_082FE8BC(void)
 {
     sub_0831650C();
@@ -169,4 +171,27 @@ void sub_082FEE1C(void)
     sub_083160FC(21, 21, 0, 3, 60);
     sub_083160FC(22, 21, 0, 3, 60);
     sub_08316500(sub_082FEE90);
+}
+
+void sub_082FEE90(void)
+{
+    u32 id;
+    struct Actor *found;
+    sub_0831650C();
+    sub_0831654C();
+    sub_08316308(-308, 15, 140, 0);
+    sub_083160FC(18, 41, -1, 1, 1);
+    sub_083160FC(19, 41, -1, 1, 1);
+    sub_083160FC(20, 41, -1, 1, 1);
+    sub_083160FC(21, 41, -1, 1, 1);
+    sub_083160FC(22, 41, -1, 1, 1);
+    id = 18;
+    do {
+        if (sub_082EA468(id, &found)) {
+            found->unk30 = 1;
+            found->unk24 = 128;
+            found->unk20 = 720;
+        }
+        id++;
+    } while (id < 23);
 }

@@ -19,16 +19,19 @@ struct Actor {
     u8 unk9;
     u16 unkA;               /* +0x0A sub-state */
     u16 unkC;               /* +0x0C */
-    u8 unkE[0x10 - 0xE];
+    u16 unkE;               /* +0x0E */
     u16 unk10;              /* +0x10 attack pattern? (picks the shot offsets in 082F9214) */
-    u8 unk12[0x1A - 0x12];
+    s16 unk12;              /* +0x12 */
+    u8 unk14[0x1A - 0x14];
     s16 unk1A;              /* +0x1A timer */
     s16 unk1C;              /* +0x1C */
     s16 unk1E;              /* +0x1E counter */
     s16 unk20;              /* +0x20 (set to 180 when hit) */
-    u8 unk22[2];
+    s16 unk22;              /* +0x22 */
     s16 unk24;              /* +0x24 */
-    u8 unk26[0x2E - 0x26];
+    s16 unk26;              /* +0x26 */
+    s16 unk28;              /* +0x28 */
+    u8 unk2A[0x2E - 0x2A];
     u8 unk2E;               /* +0x2E */
     u8 unk2F;               /* +0x2F */
     u8 unk30;               /* +0x30 */
@@ -40,20 +43,23 @@ struct Actor {
     s32 unk40;              /* +0x40 (added to x by sub_08307EE0: x velocity?) */
     s32 unk44;              /* +0x44 (added to y: y velocity?) */
     s32 unk48;              /* +0x48 */
-    u8 unk4C[0x50 - 0x4C];
+    s32 unk4C;              /* +0x4C */
     s16 unk50;              /* +0x50 x offset (pixels) for attached shots */
     s16 unk52;              /* +0x52 y offset */
-    u8 unk54[2];
+    u16 unk54;              /* +0x54 */
     s8 unk56;               /* +0x56 */
     u8 unk57;               /* +0x57 count of attached shots? */
-    u8 unk58[2];
-    u16 unk5A;              /* +0x5A */
+    u8 unk58;               /* +0x58 */
+    u8 unk59;
+    s16 unk5A;              /* +0x5A */
     u8 unk5C;               /* +0x5C (saved in SaveSlot.unkF for the player) */
-    u8 unk5D[3];
+    u8 unk5D;               /* +0x5D */
+    u8 unk5E[2];
     u8 *unk60;              /* +0x60 */
     struct Sprite sprite;   /* +0x64 */
     void (*unkC8)(struct Actor *a);   /* +0xC8 */
-    u8 unkCC[0xD4 - 0xCC];
+    s32 unkCC;              /* +0xCC */
+    s32 unkD0;              /* +0xD0 */
     void (*unkD4)(struct Actor *a);   /* +0xD4 */
     s32 unkD8;              /* +0xD8 */
     void (*unkDC)(struct Actor *a);   /* +0xDC */

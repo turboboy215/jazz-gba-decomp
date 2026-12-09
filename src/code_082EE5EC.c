@@ -6,6 +6,13 @@
 #include "main.h"
 #include "scene.h"
 #include "link.h"
+#include "map.h"
+#include "system.h"
+#include "text.h"
+#include "obj.h"
+#include "resbank.h"
+#include "pickup.h"
+#include "trigger.h"
 void sub_082EE5EC(struct Actor *a)
 {
     if (a->unk8 != 6) {
@@ -39,4 +46,24 @@ void sub_082EE684(struct Actor *a)
         sub_082EDE68(a, 2);
     if (sub_082EDD64(a) == 1 && sub_082EDE34(a) == 1)
         sub_082EDE68(a, 8);
+}
+
+void sub_082EE6F8(struct Actor *a)
+{
+    if (a->unk8 != 8) {
+        a->unk8 = 8;
+        sub_080006AC(&a->sprite);
+        a->unk2F = 0;
+        a->unk2E = 0;
+        sub_0800075C(&a->sprite, 65535);
+        sub_083189D0(13);
+    }
+    if (a->unk30 == 0)
+        sub_08000680(&a->sprite, 1);
+    else
+        sub_08000680(&a->sprite, 0);
+    if (!sub_080006C4(&a->sprite)) {
+        sub_082EA2C0(a);
+        sub_0831638C(sub_08300990);
+    }
 }

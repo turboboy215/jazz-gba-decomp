@@ -1,6 +1,6 @@
---- a/gcc/loop.c	2026-11-20 09:47:06.893914640 -0800
-+++ b/gcc/loop.c	2026-11-20 09:43:32.848379805 -0800
-@@ -6749,7 +6749,33 @@
+--- a/gcc/loop.c
++++ b/gcc/loop.c
+@@ -6749,7 +6749,51 @@
  combine_givs_p (g1, g2)
       struct induction *g1, *g2;
  {
@@ -27,6 +27,24 @@
 +    char *e = getenv ("JZ_GIVLIFE");
 +    if (e && *e == '4' && tem == g1->dest_reg
 +        && ! (g1->mult_val == g2->mult_val && g1->add_val == g2->add_val))
++      tem = NULL_RTX;
++    if (e && *e == '8' && tem && tem != g1->dest_reg && g1->giv_type == DEST_REG && g2->giv_type == DEST_ADDR)
++      {
++        rtx r = g1->dest_reg, p;
++        int uses = 0;
++        for (p = NEXT_INSN (g1->insn); p; p = NEXT_INSN (p))
++          {
++            if (GET_RTX_CLASS (GET_CODE (p)) == 'i' && reg_mentioned_p (r, PATTERN (p)))
++              uses += (p == g2->insn) ? 1 : 100;
++            if (INSN_UID (p) == REGNO_LAST_UID (REGNO (r)))
++              break;
++          }
++        if (uses == 1)
++          tem = NULL_RTX;
++      }
++    if (e && *e == '6' && tem && tem != g1->dest_reg && g2->giv_type == DEST_ADDR)
++      tem = NULL_RTX;
++    if (e && *e == '7' && tem && tem != g1->dest_reg && g1->giv_type == DEST_REG && g2->giv_type == DEST_ADDR)
 +      tem = NULL_RTX;
 +    if (e && *e == '5' && tem == g1->dest_reg && g1->giv_type == DEST_REG && g2->giv_type == DEST_REG
 +        && ! (g1->mult_val == g2->mult_val && g1->add_val == g2->add_val))

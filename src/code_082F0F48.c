@@ -103,5 +103,5 @@ void sub_082F1088(struct Actor *a)
     else
         sub_08000680(&a->sprite, 10);
     if (!sub_080006C4(&a->sprite))
-        sub_082EA2C0((u8 *)a);
+        sub_082EA2C0(a);
 }

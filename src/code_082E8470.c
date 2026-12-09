@@ -14,7 +14,7 @@ s32 sub_082E84A0(void)
     return gRngSeed_030058AC;
 }
 
-u8 sub_082E84D8(struct Actor *a)
+int sub_082E84D8(struct Actor *a)
 {
     if (a->unk56 > 0) {
         if ((a->unk56 & 7) > 5)

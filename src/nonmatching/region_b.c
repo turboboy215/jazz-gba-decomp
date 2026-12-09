@@ -328,3 +328,41 @@ void sub_082F0D30(struct Actor *a)
     if (sub_082F086C(a) == 1)
         sub_082F0880(a, 5);
 }
+/* ---- sub_08308C5C 08308C5C ---- 2 diff ops (collectible touched by the player, session 15): the ROM keeps
+ * &gUnk_030028F0 in r0 and loads the pointer after the index (ldrb unkE2); every form tried loads it first. */
+void sub_08308C5C(struct Actor *a)
+{
+    sub_08000704(&a->sprite);
+    if (sub_08000D04(&gPlayer_0300250C, a, 1)) {
+        sub_083189D0(31);
+        { u8 *p = gUnk_030028F0; p[a->unkE2] = 1; }
+        sub_08309D50(a);
+    }
+    if (!sub_083020A8(&a->sprite, a->x >> 8, a->y >> 8)) {
+        sub_08309D50(a);
+        sub_08316920(a->flagId);
+    }
+}
+
+/* ---- sub_08309D6C 08309D6C ---- 3 diff ops (mark pool-2 actors by flagId, session 15): the ROM combines the
+ * active (+1) and unk4 (+4) address givs into the element pointer (base pool, offsets 1 and 4); ours combines
+ * them into the +1 giv (strb [r1, #3]). All loop forms tried; not the givcombine mode 8 case. */
+void sub_08309D6C(u32 flagId)
+{
+    int i;
+    for (i = 0; i != 16; i++) {
+        struct Actor *e = &gUnk_02004C80[i];
+        if (e->active && e->flagId == flagId)
+            e->unk4 = 1;
+    }
+}
+
+/* ---- sub_08309C98 08309C98 ---- 3 diff ops (clear the pool-2 active flags, session 15): the ROM's giv is
+ * &pool->active (`ldr r0, =pool; movs r2, #0; adds r0, #1`, `strb r2, [r0]`); ours folds the +1 into the
+ * store. Matches with tools/agbcc-givcombine-test.patch JZ_GIVLIFE=8 (docs/region_b.md, session 15). */
+void sub_08309C98(void)
+{
+    u32 i;
+    for (i = 0; i < 16; i++)
+        gUnk_02004C80[i].active = 0;
+}

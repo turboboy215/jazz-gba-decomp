@@ -193,28 +193,3 @@ sub_0830897C:
 	.4byte 0x47708390
 	.4byte 0x08309E75
 	.4byte 0x0830897D
-
-	.thumb
-	.align 1, 0
-	.global sub_08308A84
-	.thumb_func
-sub_08308A84:
-	push {r4, lr}
-	adds r4, r0, #0
-	ldr r1, [pc, #32]
-	movs r0, #1
-	bl sub_08001FC8
-	movs r0, #1
-	bl sub_08001FA0
-	ldr r2, [pc, #24]
-	ldrh r0, [r2, #0]
-	movs r1, #16
-	orrs r0, r1
-	strh r0, [r2, #0]
-	adds r0, r4, #0
-	bl sub_08309D50
-	pop {r4}
-	pop {r0}
-	bx r0
-	.4byte 0x0300083D
-	.4byte 0x04000004

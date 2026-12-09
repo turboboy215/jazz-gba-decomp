@@ -101,6 +101,9 @@ with `git bundle create jazz-decomp.bundle --all`.
 | `sh tools/dumps.sh file.c [dir]` | keep the RTL dumps (`DUMPS=gGlLc` default: greg, gcse, lreg, loop, combine) in `build/dumps` |
 | `LA_CC1=... sh tools/qtys.sh file.c [BLOCK]` | local-alloc's qtys per block in allocation order (needs a debug old_agbcc built with `tools/agbcc-ladebug.patch`, 10 s, see the script) |
 | `OPT=... sh tools/loopinfo.sh file.c` | loop.c's insn count per pass and which invariants it moves or calls "not desirable" (see the Oam_Init budget note in `docs/region_a.md`) |
+| `python3 tools/draft2c.py ADDR... > work/objN.c` | Ghidra draft → work-file C for Actor/Shot functions (fields, `&a->sprite`, call temps inlined, header prototypes); prepend a preamble (`head -15` of any objN file: the `#include`s) |
+| `python3 tools/asm_inventory.py LO HI` | functions still in asm between two addresses (size, callees): the input list for draft2c |
+| `python3 tools/obj_decls.py work.c` | prototypes for the sub_ a work file uses that no header declares; return type from the ROM call sites (u8 if callers `lsls #24`). Append to `include/regionb.h` |
 | `python3 tools/lift.py --scan LO HI` / `tools/lift.py ADDR...` | draft C for straight-line Thumb functions (calls with constant args, global/pointer loads and stores, params, call results); unliftable ones are listed on stderr with the reason. `tools/lift_arity.txt` = known callee arities. Most of what it can do is done (session 10) |
 | `python3 tools/lift_decls.py work.c work.err` | prototypes/externs a draft uses that no `include/*.h` declares; **append** them to `include/regionb.h` (never regenerate that header: integrated code depends on it) |
 | `python3 tools/scripts/ghidra_drafts.py ...` then `python3 tools/clean_drafts.py` | Ghidra decompiler drafts for every asm function → `decomp/drafts/clean/ADDR.c` (pool values, names, a0..aN). Needs PyGhidra; setup lines at the top of the script (~2 min) |
@@ -109,6 +112,18 @@ with `git bundle create jazz-decomp.bundle --all`.
 To name a function, add `ADDR Name # [sure|likely] evidence` to `names.txt`, then run `split.py`.
 
 ## 4. State and next tasks (update this section every session)
+
+**State (2026-12-08, session 15):** **57.6% of live code in C (was 52.8%)**; `make compare` passes; compiler and
+prebuilt archive unchanged. 90 region-B object functions (state handlers, walk states, spawners, the pool-2
+update/draw loops, level-exit and trigger checks), about half straight from regenerated Ghidra drafts through the
+new `tools/draft2c.py` + `tools/obj_decls.py`, half by hand (tips T453-T460, `docs/region_b.md` "Object code from
+the Ghidra drafts"). Header work: `struct Actor` filled in at 0E-28, 4C-5D, CC/D0 (unk5A is s16); ~300 drafted
+prototypes and ~40 data externs appended to `regionb.h` (types from the drafts: refine when named); unk5A-style
+helpers return `int` (T454); `Actor_FindByFlag`, `Actor_Remove`, `Scene_SetNext`, `sub_08309CB0` (pool-2 alloc)
+typed. New starts 08309E74, 08308F7C. **Compiler candidate** `JZ_GIVLIFE=8` in `tools/agbcc-givcombine-test.patch`
+(only matches 08309C98 so far, whole tree stays identical; not promoted). New near misses at the end of
+`src/nonmatching/region_b.c`: 08308C5C (2 ops), 08309D6C (3), 08309C98 (3). 082F0D30 is still at 2 (its
+pool-base load order is a loop-invariant ordering issue, not giv combining).
 
 **State (2026-12-07, session 14):** **52.8% of live code in C (was 49.6%)**; `make compare` passes.
 **Compiler changed: new flag `-fgcse-coarse-mem`** (patch SHA1 7d66ae5e, new prebuilt archive copied to the
@@ -249,7 +264,13 @@ section by hand.
 Next (session 10/11 note: the user wants matched code; bulk work on region B pays off far more than the
 Link_Results compiler hunt, so keep going there first):
 
-0. **Region-B object code, by shape.** Spawners, SetState and the link-play shot callbacks are done
+0. **Region-B object code, the rest (~185 functions, session 15 left off here).** Regenerate the drafts
+   (tools table; Ghidra 11.4.2 zip from GitHub + `pip install pyghidra` from its `pypkg/dist`, ~3 min), list the asm
+   functions left (`python3 tools/asm_inventory.py 082E8470 08309F28`), run
+   `tools/draft2c.py` on them, `batch_check`, integrate, then hand-fix by diff size (`tools/adiff.py`). About 50 are
+   within 10-40 diff ops; ~95 don't compile yet (globals in the ROM data still typed `u8[]`, string tables
+   `gStr_083D9xxx`, a few param types): fix the header type, regenerate. Older notes for this item follow.
+   **Region-B object code, by shape.** Spawners, SetState and the link-play shot callbacks are done
    (2026-12-07); `docs/region_b.md` "Object code" lists the shapes. Left: (a) the near misses 082F0D30 (2 ops),
    082FAB1C (11), 082F8ED0 (21), each comment says what was tried; (b) actor state handlers
    (`if (a->unk8 != N) { a->unk8 = a->unk7; ... }`, the `unkC8` targets of the SetState functions): copy

@@ -13,6 +13,8 @@
 #include "system.h"
 #include "text.h"
 #include "regionb.h"
+#include "pickup.h"
+#include "trigger.h"
 void sub_082FC730(void)
 {
     sub_0831650C();
@@ -71,4 +73,25 @@ void sub_082FC8B4(void)
     sub_083164C8(8);
     sub_083164A4(3, 1);
     sub_08316500(sub_082FC918);
+}
+
+void sub_082FC918(void)
+{
+    u8 *extra;
+    sub_08316F10(1, 192, 30);
+    while (sub_08316F50())
+        sub_0831A54C();
+    sub_083100D4(1);
+    if (gUnk_0200755C < 4) {
+        extra = sub_083152BC();
+        if (extra[3] == 0) {
+            extra[3] = 1;
+            sub_083190E0();
+            sub_08319148(-1);
+            sub_08315278();
+            sub_083190F0();
+        }
+    }
+    sub_0830693C();
+    sub_08302170();
 }

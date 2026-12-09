@@ -15,11 +15,11 @@
 #include "regionb.h"
 #include "trigger.h"
 #include "pickup.h"
-void sub_082FA350(s32 a0)
+void sub_082FA350(struct Shot *s)
 {
-    *(s32 *)(a0 + 140) = sub_082FA770;
-    sub_080003FC((a0 + 40), 0x8176790);
-    sub_080006AC((a0 + 40));
+    s->callback = sub_082FA770;
+    sub_080003FC(&s->sprite, (struct AnimBank *)0x08176790);
+    sub_080006AC(&s->sprite);
 }
 
 void sub_082FA37C(struct Shot *s)

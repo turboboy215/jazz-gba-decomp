@@ -23,7 +23,7 @@ extern s32 gUnk_02007970;
 extern u16 gUnk_02007974;
 extern u16 gUnk_02007976;
 extern void (*gScenePage_03005A40)(void);
-extern s32 gUnk_03005A3C;
+extern void (*gUnk_03005A3C)(void);   /* next scene page, set by sub_0831638C */
 extern u8 gUnk_030059DD;
 extern u16 gUnk_03000D1C[];   /* per-actor flags? indexed by Actor.unk0 (082F9AE0) */
 extern u16 gUnk_03000D14[];   /* per player (with gUnk_03000D1C) */
@@ -41,7 +41,7 @@ void sub_0831650C(void);
 void sub_0831652C(void);
 void sub_0831653C(void);
 void sub_0831654C(void);
-u32 sub_0831638C(s32 a);
+u32 sub_0831638C(void (*next)(void));   /* Scene_SetNext */
 void sub_0831628C(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 void sub_08316178(s32 a, s32 b, const char *s, s32 d, s32 e);
 

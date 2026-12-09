@@ -182,3 +182,28 @@ parameters, T447); state handlers of the 082F0880 type (082F1088 death with the 
 spilled giv's zero register), 082F8ED0 (21, global-alloc swap of the two &s->sprite pseudos), 082F0D30 (2,
 pool base load order). Still asm here: the other actor types' state handlers (082F0968, 082F0B5C, 082F1794,
 082F1AF0, ...), actor inits such as 08309320, 082F2860/082F234C (player update).
+## Object code from the Ghidra drafts (2026-12-08, session 15)
+
+90 object-code functions in `082E8470-08309F28`, about half straight from the drafts and half by hand:
+`tools/draft2c.py` (drafts to C), `tools/obj_decls.py` (prototypes with ROM-derived return types), then the
+fixes in tips T454-T460. Regenerate the drafts first (`decomp/drafts` is gitignored; ~75 s with Ghidra 11.4.2,
+see the tools table in HANDOFF). Work loop: generate `work/objN.c` for the remaining addresses,
+`tools/batch_check.py`, `--integrate` the matches, score the rest with `tools/adiff.py` and fix the closest by hand.
+
+New structure knowledge:
+* `struct Actor` now has `unkE` (u16), `unk12`, `unk22`, `unk26`, `unk28` (s16), `unk4C` (s32), `unk54` (u16),
+  `unk58`/`unk59`/`unk5D` (u8), `unkCC`/`unkD0` (s32); `unk5A` is s16. `unkE3` is s8 where it is a velocity
+  (08307B5C) and read as `(u8)a->unkE3` where it is a flag or scene index.
+* Second actor pool `gUnk_02004C80[16]`: `sub_08309CB0(&e)` allocates, 08309CD4 updates (`unkD8 ? unkDC(e)`,
+  then `unkC8(e)`), 08309D20 draws (`unkD4`), 08309D6C marks by flagId. Pool-2 spawners 083081B0 / 0830826C.
+* `Actor_FindByFlag` 082EA468 (`u8 (u16 flagId, struct Actor **out)`), `Actor_Remove` 082EA2C0, `Scene_SetNext`
+  0831638C takes the next page function; exits look it up in `gScenes_083DB09C[]` by `unkE3` / `unkE4`.
+* Empty functions found as missed starts: 08309E74 (draw callback), 08308F7C (an init after a literal pool).
+* New near misses at the end of `src/nonmatching/region_b.c`: 08308C5C (2 ops), 08309D6C (3), 08309C98 (3,
+  see below).
+
+Compiler candidate (test patch only): `tools/agbcc-givcombine-test.patch` mode `JZ_GIVLIFE=8` refuses to combine an
+address giv into a register giv at a constant offset when that register giv has no other use. It matches
+08309C98 (pool-2 clear: `ldr r0, =pool; adds r0, #1` init, `strb r2, [r0]`) and leaves the whole matched tree
+byte-identical, but no other remaining function needs it yet, so the shipped compiler is unchanged. Promote it to
+a flag (STRATEGY.md "Compiler identification") when a second function needs it.

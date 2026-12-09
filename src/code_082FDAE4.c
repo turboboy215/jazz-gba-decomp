@@ -13,6 +13,8 @@
 #include "system.h"
 #include "text.h"
 #include "regionb.h"
+#include "pickup.h"
+#include "trigger.h"
 void sub_082FDAE4(void)
 {
     s32 zero;
@@ -105,4 +107,53 @@ void sub_082FDDC8(void)
     sub_083164A4(3, 1);
     sub_083164C8(8);
     sub_08316500(sub_082FDE90);
+}
+
+void sub_082FDE90()
+{
+    struct Actor *found;
+    sub_0831650C();
+    sub_0831654C();
+    sub_083160FC(24, 7, 0xffffffff, 1, 0);
+    sub_083160FC(25, 7, 0xffffffff, 1, 0);
+    sub_083160FC(26, 7, 0xffffffff, 1, 0);
+    sub_083160FC(27, 7, 0xffffffff, 1, 0);
+    sub_083160FC(28, 7, 0xffffffff, 1, 0);
+    sub_083160FC(58, 7, 0xffffffff, 1, 0);
+    sub_083160FC(59, 7, 0xffffffff, 1, 0);
+    if (sub_082EA468(28, &found))
+        found->unkE2 = 0;
+    sub_08316500(sub_082FDF2C);
+}
+
+void sub_082FDF2C(void)
+{
+    u8 any = 0;
+    u32 id;
+    struct Actor *unused;
+    struct Actor *found;
+    for (id = 24; id < 29; id++) {
+        if (sub_082EA468(id, &unused)) {
+            any = 1;
+            break;
+        }
+    }
+    for (id = 58; id < 60; id++) {
+        if (sub_082EA468(id, &found)) {
+            if (found->unkE6 == 1 && found->unkE2 != 0) {
+                found->unkE2 = 0;
+                sub_083160FC(id, 7, 0, 1, 1);
+            }
+            any = 1;
+            break;
+        }
+    }
+    sub_08301E4C(4848);
+    sub_08301E40(5014);
+    sub_083164DC(-1);
+    if (!any) {
+        sub_08301E84();
+        sub_083164F4();
+        sub_08316500(sub_082FDFC8);
+    }
 }

@@ -65,7 +65,7 @@ u8 sub_082EE778(struct Actor *a, int behind)
     return 0;
 }
 
-u8 sub_082EE918(struct Actor *a)
+int sub_082EE918(struct Actor *a)
 {
     if (a->unk56 > 0) {
         if ((a->unk56 & 7) > 5)

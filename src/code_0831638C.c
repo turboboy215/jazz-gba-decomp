@@ -1,6 +1,6 @@
 #include "global.h"
 #include "scene.h"
-u32 sub_0831638C(s32 a)
+u32 sub_0831638C(void (*a)(void))
 {
     sub_083152C4();
     sub_0831A7F4();

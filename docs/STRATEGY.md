@@ -314,3 +314,14 @@ with `tools/claim.py` → write C (start from `decomp/drafts/ADDR.c`) → `tools
 - 2026-10-15: project start. ROM identified, compiler = old_agbcc, ROM map and orphan block found,
   splitter ported to multi-region, byte-identical all-asm build, GAX 3.01 mapped (41 functions
   named), text catalogue, 7 functions in C (2 region A, 5 GAX).
+
+### 2026-12-08: address givs at a constant offset from an unused register giv (candidate, not promoted)
+
+08309C98 (`for (i = 0; i < 16; i++) pool[i].active = 0;`) reduces the address giv `pool + 1 + i*248` on its own in
+the ROM (`ldr r0, =pool; adds r0, #1` after the hoisted 0, `strb r2, [r0]`), while our loop.c combines it into
+the element giv `pool + i*248` and stores at `[r0, #1]`. Refusing that combine always (mode 7) breaks 7 matched
+functions (the 4-player loops, 082EA29C, 082F8A04); refusing it only when the register giv has no use other than
+that address (mode 8, `tools/agbcc-givcombine-test.patch`, env `JZ_GIVLIFE=8`) keeps the whole tree identical and
+matches 08309C98. One function only, so it stays a test mode; promote it to a flag when another function needs it.
+Build the test compiler: clone pret/agbcc, apply agbcc-jazz.patch then the givcombine test patch,
+`make -C gcc old -j1` (-j4 races on genrtl.h), copy `gcc/old_agbcc` over a scratch tree's `tools/agbcc/bin/old_agbcc`.

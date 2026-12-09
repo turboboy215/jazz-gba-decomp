@@ -117,20 +117,3 @@ sub_082FBA70:
 	adds r0, r1, #0
 	bx lr
 	.2byte 0x0000
-
-	.thumb
-	.align 1, 0
-	.global sub_082FBA80
-	.thumb_func
-sub_082FBA80:
-	ldrh r2, [r0, #6]
-	adds r1, r2, r1
-	strh r1, [r0, #6]
-	ldrh r2, [r0, #4]
-	lsls r1, r1, #16
-	lsrs r1, r1, #16
-	cmp r1, r2
-	bls .L082FBA92
-	strh r2, [r0, #6]
-.L082FBA92:
-	bx lr
